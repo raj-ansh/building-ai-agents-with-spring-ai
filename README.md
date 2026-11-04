@@ -1,0 +1,63 @@
+# OpsPilot — companion code
+
+Companion code for *Building AI Agents with Spring AI* by Rajkumar Panda.
+
+OpsPilot is an AI operations assistant for Kartly, a fictional mid-size e-commerce company.
+It answers customers, looks up orders, processes refunds with approval, and helps staff
+search policy documents.
+
+## Requirements
+
+- JDK 21 or later
+- Maven 3.9+
+- Docker Desktop
+- Either Ollama (runs in Docker, free) or an Anthropic API key
+
+## Versions
+
+| Component   | Version |
+| ----------- | ------- |
+| Spring Boot | 4.1.2   |
+| Spring AI   | 2.0.2   |
+| Java        | 21      |
+
+## Quick start
+
+```bash
+cp .env.example .env
+docker compose up -d
+mvn verify
+```
+
+## One tag per chapter
+
+Each chapter ends with a tag, such as `ch06-end`. To start from any chapter, check out the
+previous chapter's tag:
+
+```bash
+git checkout ch05-end
+```
+
+Exercise solutions live in `solutions/chNN/`.
+
+## Modules
+
+| Module                | Chapters |
+| --------------------- | -------- |
+| `opspilot-core`       | 3        |
+| `opspilot-chat`       | 3–5      |
+| `opspilot-tools`      | 6–7      |
+| `opspilot-memory`     | 8        |
+| `opspilot-knowledge`  | 9–10     |
+| `opspilot-mcp-server` | 11       |
+| `opspilot-mcp-client` | 12       |
+| `opspilot-agents`     | 13–16    |
+| `opspilot-web`        | 5, 17    |
+| `opspilot-ops`        | 18–23    |
+
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE).
+
+This project is not affiliated with or endorsed by the Spring team, Broadcom, Anthropic,
+OpenAI or AWS.

@@ -1,0 +1,40 @@
+# Local stack for OpsPilot: PostgreSQL 17 + pgvector, Ollama, Grafana (OTel LGTM).
+# Start:  docker compose up -d
+# Stop:   docker compose down        (add -v to also delete the data volumes)
+
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.7-pg17
+    environment:
+      POSTGRES_DB: opspilot
+      POSTGRES_USER: ${POSTGRES_USER:-opspilot}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-opspilot}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-opspilot} -d opspilot"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  ollama:
+    image: ollama/ollama:0.40.14
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama:/root/.ollama
+
+  # Grafana + Prometheus + Tempo + Loki behind one OpenTelemetry collector.
+  # Grafana UI: http://localhost:3000   OTLP: 4317 (gRPC), 4318 (HTTP)
+  lgtm:
+    image: grafana/otel-lgtm:0.39.0
+    ports:
+      - "3000:3000"
+      - "4317:4317"
+      - "4318:4318"
+
+volumes:
+  pgdata:
+  ollama:
