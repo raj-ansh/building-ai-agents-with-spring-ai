@@ -44,6 +44,7 @@ Exercise solutions live in `solutions/chNN/`.
 
 | Module                | Chapters |
 | --------------------- | -------- |
+| `opspilot-raw-loop`   | 2 (plain Java, no Spring) |
 | `opspilot-core`       | 3        |
 | `opspilot-chat`       | 3–5      |
 | `opspilot-tools`      | 6–7      |
