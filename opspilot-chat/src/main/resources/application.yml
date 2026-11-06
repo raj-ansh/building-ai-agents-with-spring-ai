@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: opspilot-chat
+  # Read code/.env (if present) so local settings live in one file.
+  config:
+    import: optional:file:../.env[.properties]
+
+  datasource:
+    url: jdbc:postgresql://localhost:${POSTGRES_PORT:5432}/opspilot
+    username: ${POSTGRES_USER:opspilot}
+    password: ${POSTGRES_PASSWORD:opspilot}
+  jpa:
+    open-in-view: false
+
+  ai:
+    # Which ChatModel to create: ollama (free, local) or anthropic.
+    model:
+      chat: ${OPSPILOT_PROVIDER:ollama}
+      # The Ollama starter also creates an embedding model (and would pull
+      # one at startup). We need embeddings only from Chapter 9.
+      embedding: none
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      chat:
+        model: ${OLLAMA_MODEL:llama3.2:3b}
+      init:
+        pull-model-strategy: when_missing
+    anthropic:
+      api-key: ${ANTHROPIC_API_KEY:}
+      chat:
+        model: ${ANTHROPIC_MODEL:claude-sonnet-5-5}
+        max-tokens: 4096
