@@ -21,6 +21,9 @@ class AgentControllerTest {
     @MockitoBean
     AgentService agentService;
 
+    @MockitoBean
+    ConfirmingAgentService confirmingAgent;
+
     @Test
     void passesTheCustomerFromTheHeader() throws Exception {
         when(agentService.handle(1L, "Where is my lamp?")).thenReturn(

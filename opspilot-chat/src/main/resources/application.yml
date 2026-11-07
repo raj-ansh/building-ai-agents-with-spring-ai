@@ -42,4 +42,4 @@ opspilot:
     hours: Monday to Friday, 9:00 to 18:00 IST
   prompts:
     # Folder under src/main/resources/prompts. v0 is Chapter 3's prompt.
-    version: ${OPSPILOT_PROMPTS_VERSION:v1}
+    version: ${OPSPILOT_PROMPTS_VERSION:v2}

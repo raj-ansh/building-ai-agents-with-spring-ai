@@ -1,5 +1,6 @@
 package com.rajkumarpanda.agents.chat;
 
+import static com.rajkumarpanda.agents.chat.ScriptedChatModel.parallelToolCalls;
 import static com.rajkumarpanda.agents.chat.ScriptedChatModel.text;
 import static com.rajkumarpanda.agents.chat.ScriptedChatModel.toolCall;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -64,6 +65,22 @@ class AgentServiceTest {
         assertThat(model.lastToolResponses().getFirst().responseData())
                 .contains("No order KRT-10482 found")
                 .doesNotContain("Table lamp");
+    }
+
+    @Test
+    void runsParallelToolCallsAndReturnsAllResultsTogether() {
+        model.script(
+                parallelToolCalls(
+                        "findOrder", "{\"orderId\": \"KRT-10482\"}",
+                        "listMyOrders", "{}"),
+                text("Here is what I found."));
+
+        agent.handle(1L, "Tell me about my lamp and my other orders.");
+
+        assertThat(model.prompts).hasSize(2);
+        assertThat(model.lastToolResponses())
+                .extracting(r -> r.name())
+                .containsExactly("findOrder", "listMyOrders");
     }
 
     @Test

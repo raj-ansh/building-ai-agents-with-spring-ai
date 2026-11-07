@@ -44,7 +44,7 @@ class AskServiceTest {
         assertThat(response.model()).isEqualTo("stub-model");
         assertThat(response.inputTokens()).isEqualTo(120);
         assertThat(response.outputTokens()).isEqualTo(30);
-        assertThat(response.promptVersion()).isEqualTo("v1");
+        assertThat(response.promptVersion()).isEqualTo("v2");
     }
 
     @Test

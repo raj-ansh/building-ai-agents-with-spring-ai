@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.rajkumarpanda.agents.tools.OrderTools;
+import com.rajkumarpanda.agents.tools.RefundTools;
 import com.rajkumarpanda.agents.tools.SupportHoursTool;
 import com.rajkumarpanda.agents.tools.SupportTools;
 
@@ -33,23 +34,26 @@ public class AgentService {
     private final ChatClient chatClient;
     private final OrderTools orderTools;
     private final SupportTools supportTools;
+    private final RefundTools refundTools;
     private final ToolCallback supportHours;
 
     public AgentService(ChatClient chatClient, PromptLibrary prompts,
             OrderTools orderTools, SupportTools supportTools,
+            RefundTools refundTools,
             @Value("${opspilot.support.hours}") String hours) {
         this.chatClient = chatClient.mutate()
                 .defaultSystem(prompts.get(PromptLibrary.AGENT_SYSTEM))
                 .build();
         this.orderTools = orderTools;
         this.supportTools = supportTools;
+        this.refundTools = refundTools;
         this.supportHours = SupportHoursTool.create(hours);
     }
 
     public AgentResponse handle(Long customerId, String message) {
         ChatResponse response = chatClient.prompt()
                 .user(message)
-                .tools(orderTools, supportTools, supportHours)
+                .tools(orderTools, supportTools, refundTools, supportHours)
                 .toolContext(Map.of(OrderTools.CUSTOMER_ID, customerId))
                 .call()
                 .chatResponse();

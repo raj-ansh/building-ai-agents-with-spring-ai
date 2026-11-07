@@ -23,7 +23,7 @@ public class SupportTools {
             description = """
             Hand the conversation to a human support agent. Use it when the
             customer asks for a person, is very upset, or wants something
-            you cannot do, such as a refund or a cancellation.""")
+            you cannot do, such as cancelling an order.""")
     public String escalateToHuman(
             @ToolParam(description = "One sentence: why a human is needed")
             String reason) {

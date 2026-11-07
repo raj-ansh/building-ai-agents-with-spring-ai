@@ -13,10 +13,16 @@ class AgentController {
     record AgentRequest(String message) {
     }
 
-    private final AgentService agentService;
+    record ConfirmingRequest(String message, Boolean confirmed) {
+    }
 
-    AgentController(AgentService agentService) {
+    private final AgentService agentService;
+    private final ConfirmingAgentService confirmingAgent;
+
+    AgentController(AgentService agentService,
+            ConfirmingAgentService confirmingAgent) {
         this.agentService = agentService;
+        this.confirmingAgent = confirmingAgent;
     }
 
     /**
@@ -27,5 +33,13 @@ class AgentController {
     AgentResponse agent(@RequestHeader("X-Customer-Id") Long customerId,
             @RequestBody AgentRequest request) {
         return agentService.handle(customerId, request.message());
+    }
+
+    @PostMapping("/agent/confirming")
+    ConfirmingResponse confirming(
+            @RequestHeader("X-Customer-Id") Long customerId,
+            @RequestBody ConfirmingRequest request) {
+        return confirmingAgent.handle(customerId, request.message(),
+                Boolean.TRUE.equals(request.confirmed()));
     }
 }

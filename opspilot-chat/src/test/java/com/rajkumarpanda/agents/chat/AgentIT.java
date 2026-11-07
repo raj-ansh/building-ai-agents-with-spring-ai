@@ -15,6 +15,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 
+import com.rajkumarpanda.agents.core.RefundService;
+
 /** The agent with a real model on Ollama. Skipped if Ollama is down. */
 @SpringBootTest(properties = "spring.ai.model.chat=ollama")
 @Import(PostgresTestContainer.class)
@@ -27,6 +29,22 @@ class AgentIT {
 
     @Autowired
     AgentService agent;
+
+    @Autowired
+    ConfirmingAgentService confirmingAgent;
+
+    @Autowired
+    RefundService refunds;
+
+    @Test
+    void noRefundIsCreatedWithoutConfirmation() {
+        confirmingAgent.handle(1L,
+                "My lamp from order KRT-10482 arrived broken. Refund it.",
+                false);
+
+        // Whatever the model decides, the gate holds.
+        assertThat(refunds.pending()).isEmpty();
+    }
 
     @Test
     void looksUpAnOrderByItself() {

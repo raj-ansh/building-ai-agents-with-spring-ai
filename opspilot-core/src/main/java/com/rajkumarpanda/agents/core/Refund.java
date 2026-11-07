@@ -29,6 +29,8 @@ public class Refund {
     private RefundStatus status;
 
     private Instant requestedAt;
+    private String decidedBy;
+    private Instant decidedAt;
 
     protected Refund() {
         // for JPA
@@ -41,6 +43,17 @@ public class Refund {
         this.reason = reason;
         this.status = RefundStatus.PENDING;
         this.requestedAt = requestedAt;
+    }
+
+    /** A person's decision. Only a pending refund can be decided. */
+    void decide(RefundStatus decision, String staff, Instant now) {
+        if (status != RefundStatus.PENDING) {
+            throw new IllegalStateException(
+                    "Refund " + id + " was already decided: " + status);
+        }
+        this.status = decision;
+        this.decidedBy = staff;
+        this.decidedAt = now;
     }
 
     public Long getId() {
@@ -65,5 +78,13 @@ public class Refund {
 
     public Instant getRequestedAt() {
         return requestedAt;
+    }
+
+    public String getDecidedBy() {
+        return decidedBy;
+    }
+
+    public Instant getDecidedAt() {
+        return decidedAt;
     }
 }

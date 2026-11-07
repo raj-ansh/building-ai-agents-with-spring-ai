@@ -38,6 +38,16 @@ class ScriptedChatModel implements ChatModel {
                 .build();
     }
 
+    /** One reply that requests several tools at once (name, args, ...). */
+    static AssistantMessage parallelToolCalls(String... namesAndArguments) {
+        List<AssistantMessage.ToolCall> calls = new ArrayList<>();
+        for (int i = 0; i < namesAndArguments.length; i += 2) {
+            calls.add(new AssistantMessage.ToolCall("call_" + i, "function",
+                    namesAndArguments[i], namesAndArguments[i + 1]));
+        }
+        return AssistantMessage.builder().content("").toolCalls(calls).build();
+    }
+
     static AssistantMessage text(String text) {
         return new AssistantMessage(text);
     }
