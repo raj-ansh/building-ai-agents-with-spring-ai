@@ -49,8 +49,7 @@ public class AgentService {
     public AgentResponse handle(Long customerId, String message) {
         ChatResponse response = chatClient.prompt()
                 .user(message)
-                .tools(orderTools, supportTools)
-                .toolCallbacks(supportHours)
+                .tools(orderTools, supportTools, supportHours)
                 .toolContext(Map.of(OrderTools.CUSTOMER_ID, customerId))
                 .call()
                 .chatResponse();
