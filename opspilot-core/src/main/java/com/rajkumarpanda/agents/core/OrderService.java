@@ -26,6 +26,17 @@ public class OrderService {
         return orders.findById(id).map(OrderSummary::from);
     }
 
+    /** Finds an order only if it belongs to the given customer. */
+    public Optional<OrderSummary> findOrderOfCustomer(String orderId,
+            Long customerId) {
+        if (orderId == null || orderId.isBlank() || customerId == null) {
+            return Optional.empty();
+        }
+        String id = orderId.trim().toUpperCase(Locale.ROOT);
+        return orders.findByIdAndCustomerId(id, customerId)
+                .map(OrderSummary::from);
+    }
+
     public List<OrderSummary> ordersOfCustomer(Long customerId) {
         return orders.findByCustomerIdOrderByPlacedOnDesc(customerId)
                 .stream()

@@ -25,6 +25,11 @@
         </dependency>
         <dependency>
             <groupId>com.rajkumarpanda.agents</groupId>
+            <artifactId>opspilot-tools</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.rajkumarpanda.agents</groupId>
             <artifactId>opspilot-web</artifactId>
             <version>${project.version}</version>
         </dependency>

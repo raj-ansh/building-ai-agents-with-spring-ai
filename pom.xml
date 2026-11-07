@@ -46,6 +46,7 @@
     <modules>
         <module>opspilot-raw-loop</module>
         <module>opspilot-core</module>
+        <module>opspilot-tools</module>
         <module>opspilot-web</module>
         <module>opspilot-chat</module>
     </modules>

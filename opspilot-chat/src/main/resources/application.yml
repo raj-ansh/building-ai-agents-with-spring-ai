@@ -25,6 +25,12 @@ spring:
         model: ${OLLAMA_MODEL:llama3.2:3b}
       init:
         pull-model-strategy: when_missing
+    tools:
+      limits:
+        # Spring AI's defaults (40 per tool, 150 in total per turn) are
+        # far more than a support agent needs.
+        max-calls-per-tool-default: 4
+        max-total-tool-calls: 10
     anthropic:
       api-key: ${ANTHROPIC_API_KEY:}
       chat:
