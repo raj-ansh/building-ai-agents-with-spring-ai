@@ -9,9 +9,12 @@ import org.springframework.ai.chat.metadata.Usage;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.model.tool.ToolCallLimitExceededException;
+import org.springframework.ai.tool.ToolCallback;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.rajkumarpanda.agents.tools.OrderTools;
+import com.rajkumarpanda.agents.tools.SupportHoursTool;
 import com.rajkumarpanda.agents.tools.SupportTools;
 
 /**
@@ -30,20 +33,24 @@ public class AgentService {
     private final ChatClient chatClient;
     private final OrderTools orderTools;
     private final SupportTools supportTools;
+    private final ToolCallback supportHours;
 
     public AgentService(ChatClient chatClient, PromptLibrary prompts,
-            OrderTools orderTools, SupportTools supportTools) {
+            OrderTools orderTools, SupportTools supportTools,
+            @Value("${opspilot.support.hours}") String hours) {
         this.chatClient = chatClient.mutate()
                 .defaultSystem(prompts.get(PromptLibrary.AGENT_SYSTEM))
                 .build();
         this.orderTools = orderTools;
         this.supportTools = supportTools;
+        this.supportHours = SupportHoursTool.create(hours);
     }
 
     public AgentResponse handle(Long customerId, String message) {
         ChatResponse response = chatClient.prompt()
                 .user(message)
                 .tools(orderTools, supportTools)
+                .toolCallbacks(supportHours)
                 .toolContext(Map.of(OrderTools.CUSTOMER_ID, customerId))
                 .call()
                 .chatResponse();

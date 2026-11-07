@@ -67,6 +67,17 @@ class AgentServiceTest {
     }
 
     @Test
+    void runsAToolBuiltFromALambda() {
+        model.script(toolCall("getSupportHours", "{}"),
+                text("Our team is there from Monday to Friday."));
+
+        agent.handle(1L, "When can I reach a person?");
+
+        assertThat(model.lastToolResponses().getFirst().responseData())
+                .isEqualTo("Monday to Friday, 9:00 to 18:00 IST");
+    }
+
+    @Test
     void returnDirectToolsSkipTheSecondModelCall() {
         model.script(toolCall("escalateToHuman",
                 "{\"reason\": \"Customer asks for a person\"}"));
