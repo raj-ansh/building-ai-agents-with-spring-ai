@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpsPilot</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 40rem;
+           margin: 2rem auto; padding: 0 1rem; color: #1a1a1a; }
+    label { display: block; margin-top: 0.75rem; font-weight: 600; }
+    input { width: 100%; padding: 0.5rem; font-size: 1rem;
+            box-sizing: border-box; }
+    button { margin-top: 1rem; padding: 0.5rem 1.25rem; font-size: 1rem; }
+    #answer { margin-top: 1.5rem; padding: 1rem; min-height: 4rem;
+              border: 1px solid #999; border-radius: 4px;
+              white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>OpsPilot</h1>
+  <p>Kartly's support assistant. Answers stream in as they are written.</p>
+
+  <form id="ask">
+    <label for="question">Your question</label>
+    <input id="question" required
+           value="What did I buy, and has it arrived?">
+    <label for="orderId">Order ID (optional)</label>
+    <input id="orderId" value="KRT-10482">
+    <button type="submit">Ask</button>
+  </form>
+
+  <div id="answer" aria-live="polite"></div>
+
+  <script>
+    const form = document.getElementById('ask');
+    const answer = document.getElementById('answer');
+
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      answer.textContent = '';
+      const params = new URLSearchParams({
+        question: document.getElementById('question').value,
+        orderId: document.getElementById('orderId').value
+      });
+      const source = new EventSource('/api/ask/stream?' + params);
+
+      // Each default "message" event carries {"text": "..."}.
+      source.onmessage = e => {
+        answer.textContent += JSON.parse(e.data).text;
+      };
+      // The server sends "done" last. Close, or the browser reconnects.
+      source.addEventListener('done', () => source.close());
+      source.onerror = () => {
+        source.close();
+        answer.textContent += '\n[Connection lost. Please try again.]';
+      };
+    });
+  </script>
+</body>
+</html>

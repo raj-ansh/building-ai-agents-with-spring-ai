@@ -9,6 +9,8 @@ import org.springframework.stereotype.Service;
 import com.rajkumarpanda.agents.core.OrderService;
 import com.rajkumarpanda.agents.core.OrderSummary;
 
+import reactor.core.publisher.Flux;
+
 /**
  * Answers one question. If the customer names an order, our code looks it
  * up and puts the facts in the prompt. The model does not choose to look
@@ -31,6 +33,23 @@ public class AskService {
     }
 
     public AskResponse ask(AskRequest request) {
+        ChatResponse response = prompt(request).call().chatResponse();
+
+        Usage usage = response.getMetadata().getUsage();
+        return new AskResponse(
+                response.getResult().getOutput().getText(),
+                response.getMetadata().getModel(),
+                usage.getPromptTokens(),
+                usage.getCompletionTokens(),
+                prompts.version());
+    }
+
+    /** The same question, but the answer arrives piece by piece. */
+    public Flux<String> stream(AskRequest request) {
+        return prompt(request).stream().content();
+    }
+
+    private ChatClient.ChatClientRequestSpec prompt(AskRequest request) {
         ChatClient.ChatClientRequestSpec prompt = chatClient.prompt()
                 .user(u -> u
                         .text(prompts.get(PromptLibrary.CUSTOMER_QUESTION))
@@ -40,15 +59,7 @@ public class AskService {
             prompt = prompt.options(
                     ChatOptions.builder().maxTokens(BRIEF_MAX_TOKENS));
         }
-        ChatResponse response = prompt.call().chatResponse();
-
-        Usage usage = response.getMetadata().getUsage();
-        return new AskResponse(
-                response.getResult().getOutput().getText(),
-                response.getMetadata().getModel(),
-                usage.getPromptTokens(),
-                usage.getCompletionTokens(),
-                prompts.version());
+        return prompt;
     }
 
     private String facts(AskRequest request) {

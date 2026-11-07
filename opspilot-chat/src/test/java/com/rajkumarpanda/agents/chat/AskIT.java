@@ -34,6 +34,30 @@ class AskIT {
     @Autowired
     IntentClassifier intentClassifier;
 
+    @Autowired
+    TriageService triageService;
+
+    @Test
+    void triagesAMessageIntoARecord() {
+        TicketTriage triage = triageService.triage(
+                "Order KRT-31107 still hasn't arrived. Where is my parcel?");
+
+        assertThat(triage.orderId()).isEqualTo("KRT-31107");
+        assertThat(triage.intent())
+                .isEqualTo(IntentClassifier.Intent.DELIVERY);
+        assertThat(triage.summary()).isNotBlank();
+    }
+
+    @Test
+    void streamsAnAnswer() {
+        var pieces = askService.stream(new AskRequest(
+                "What did I buy?", "KRT-10482", false))
+                .collectList().block();
+
+        assertThat(pieces).isNotEmpty();
+        assertThat(String.join("", pieces).toLowerCase()).contains("lamp");
+    }
+
     @Test
     void classifiesClearMessages() {
         assertThat(intentClassifier.classify(

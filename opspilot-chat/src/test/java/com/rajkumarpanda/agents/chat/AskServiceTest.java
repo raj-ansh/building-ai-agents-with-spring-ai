@@ -74,6 +74,18 @@ class AskServiceTest {
     }
 
     @Test
+    void streamsTheAnswerInPieces() {
+        var pieces = askService
+                .stream(new AskRequest("Where is it?", "KRT-10482", false))
+                .collectList()
+                .block();
+
+        assertThat(pieces).hasSizeGreaterThan(1);
+        assertThat(String.join("", pieces))
+                .isEqualTo("Your table lamp was delivered.");
+    }
+
+    @Test
     void saysSoWhenTheOrderDoesNotExist() {
         askService.ask(new AskRequest("Where is it?", "KRT-00000", false));
 

@@ -1,9 +1,13 @@
 package com.rajkumarpanda.agents.chat;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.asyncDispatch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import org.junit.jupiter.api.Test;
@@ -12,6 +16,9 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+
+import reactor.core.publisher.Flux;
 
 /** The HTTP layer only: real JSON in, real JSON out, services mocked. */
 @WebMvcTest(AskController.class)
@@ -25,6 +32,9 @@ class AskControllerTest {
 
     @MockitoBean
     IntentClassifier intentClassifier;
+
+    @MockitoBean
+    TriageService triageService;
 
     @Test
     void acceptsARequestWithoutTheOptionalFields() throws Exception {
@@ -54,5 +64,24 @@ class AskControllerTest {
                         """))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.intent").value("DELIVERY"));
+    }
+
+    @Test
+    void streamsJsonChunksAndADoneEvent() throws Exception {
+        when(askService.stream(any())).thenReturn(Flux.just("Hello", " world"));
+
+        MvcResult started = mvc.perform(get("/api/ask/stream")
+                .param("question", "Hi"))
+                .andExpect(request().asyncStarted())
+                .andReturn();
+        String body = mvc.perform(asyncDispatch(started))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+
+        // The leading space of " world" survives inside the JSON.
+        assertThat(body).contains(
+                "data:{\"text\":\"Hello\"}",
+                "data:{\"text\":\" world\"}",
+                "event:done");
     }
 }

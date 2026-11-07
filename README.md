@@ -53,7 +53,7 @@ Exercise solutions live in `solutions/chNN/`.
 | `opspilot-mcp-server` | 11       |
 | `opspilot-mcp-client` | 12       |
 | `opspilot-agents`     | 13–16    |
-| `opspilot-web`        | 5, 17    |
+| `opspilot-web`        | 5, 17 (static chat page, served by opspilot-chat) |
 | `opspilot-ops`        | 18–23    |
 
 ## License
