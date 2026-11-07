@@ -21,15 +21,21 @@ public class AskService {
 
     private final ChatClient chatClient;
     private final OrderService orderService;
+    private final PromptLibrary prompts;
 
-    public AskService(ChatClient chatClient, OrderService orderService) {
+    public AskService(ChatClient chatClient, OrderService orderService,
+            PromptLibrary prompts) {
         this.chatClient = chatClient;
         this.orderService = orderService;
+        this.prompts = prompts;
     }
 
     public AskResponse ask(AskRequest request) {
         ChatClient.ChatClientRequestSpec prompt = chatClient.prompt()
-                .user(userMessage(request));
+                .user(u -> u
+                        .text(prompts.get(PromptLibrary.CUSTOMER_QUESTION))
+                        .param("facts", facts(request))
+                        .param("question", request.question()));
         if (request.isBrief()) {
             prompt = prompt.options(
                     ChatOptions.builder().maxTokens(BRIEF_MAX_TOKENS));
@@ -41,31 +47,31 @@ public class AskService {
                 response.getResult().getOutput().getText(),
                 response.getMetadata().getModel(),
                 usage.getPromptTokens(),
-                usage.getCompletionTokens());
+                usage.getCompletionTokens(),
+                prompts.version());
     }
 
-    private String userMessage(AskRequest request) {
+    private String facts(AskRequest request) {
         if (request.orderId() == null || request.orderId().isBlank()) {
-            return request.question();
+            return "No order ID was given.";
         }
-        String facts = orderService.findOrder(request.orderId())
+        return orderService.findOrder(request.orderId())
                 .map(AskService::describe)
                 .orElse("No order found with ID " + request.orderId());
-        return """
-                Order facts from Kartly's database:
-                %s
-
-                Customer question: %s
-                """.formatted(facts, request.question());
     }
 
     static String describe(OrderSummary order) {
-        return "Order %s for %s: %d x %s, total %s, status %s, carrier %s, "
+        String text = "Order %s for %s: %d x %s, total %s, status %s, "
                 .formatted(order.orderId(), order.customerName(),
                         order.quantity(), order.item(), order.total(),
-                        order.status(), order.carrier())
-                + "placed %s, delivered %s".formatted(order.placedOn(),
+                        order.status())
+                + "carrier %s, placed %s, delivered %s".formatted(
+                        order.carrier(), order.placedOn(),
                         order.deliveredOn() == null ? "not yet"
                                 : order.deliveredOn());
+        if (order.deliveryNote() != null) {
+            text += ". Delivery note from customer: " + order.deliveryNote();
+        }
+        return text;
     }
 }

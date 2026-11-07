@@ -16,7 +16,8 @@ public record OrderSummary(
         OrderStatus status,
         String carrier,
         LocalDate placedOn,
-        LocalDate deliveredOn) {
+        LocalDate deliveredOn,
+        String deliveryNote) {
 
     static OrderSummary from(Order order) {
         return new OrderSummary(
@@ -28,6 +29,7 @@ public record OrderSummary(
                 order.getStatus(),
                 order.getCarrier(),
                 order.getPlacedOn(),
-                order.getDeliveredOn());
+                order.getDeliveredOn(),
+                order.getDeliveryNote());
     }
 }

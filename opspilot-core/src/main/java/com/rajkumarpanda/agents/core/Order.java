@@ -32,6 +32,9 @@ public class Order {
     private LocalDate placedOn;
     private LocalDate deliveredOn;
 
+    /** Free text typed by the customer at checkout. Untrusted input. */
+    private String deliveryNote;
+
     protected Order() {
         // for JPA
     }
@@ -70,5 +73,9 @@ public class Order {
 
     public LocalDate getDeliveredOn() {
         return deliveredOn;
+    }
+
+    public String getDeliveryNote() {
+        return deliveryNote;
     }
 }

@@ -27,6 +27,14 @@ class OrderServiceTest {
     }
 
     @Test
+    void deliveryNotesArePartOfTheSummary() {
+        assertThat(orderService.findOrder("KRT-31107").orElseThrow()
+                .deliveryNote()).startsWith("Leave at the back door.");
+        assertThat(orderService.findOrder("KRT-20931").orElseThrow()
+                .deliveryNote()).isNull();
+    }
+
+    @Test
     void orderIdsAreCaseAndSpaceTolerant() {
         assertThat(orderService.findOrder(" krt-10482 ")).isPresent();
     }

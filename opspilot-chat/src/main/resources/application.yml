@@ -30,3 +30,8 @@ spring:
       chat:
         model: ${ANTHROPIC_MODEL:claude-sonnet-5-5}
         max-tokens: 4096
+
+opspilot:
+  prompts:
+    # Folder under src/main/resources/prompts. v0 is Chapter 3's prompt.
+    version: ${OPSPILOT_PROMPTS_VERSION:v1}

@@ -31,6 +31,19 @@ class AskIT {
     @Autowired
     AskService askService;
 
+    @Autowired
+    IntentClassifier intentClassifier;
+
+    @Test
+    void classifiesClearMessages() {
+        assertThat(intentClassifier.classify(
+                "The vase was broken when it arrived. I want a refund."))
+                .isEqualTo(IntentClassifier.Intent.REFUND);
+        assertThat(intentClassifier.classify(
+                "My order was supposed to arrive yesterday. Where is it?"))
+                .isEqualTo(IntentClassifier.Intent.DELIVERY);
+    }
+
     @Test
     void answersFromTheOrderFacts() {
         AskResponse response = askService.ask(new AskRequest(

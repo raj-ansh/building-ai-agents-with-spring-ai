@@ -35,7 +35,7 @@ class AskServiceTest {
     }
 
     @Test
-    void returnsTheAnswerAndTokenCounts() {
+    void returnsTheAnswerTokenCountsAndPromptVersion() {
         AskResponse response = askService.ask(
                 new AskRequest("Where is my lamp?", null, false));
 
@@ -44,6 +44,7 @@ class AskServiceTest {
         assertThat(response.model()).isEqualTo("stub-model");
         assertThat(response.inputTokens()).isEqualTo(120);
         assertThat(response.outputTokens()).isEqualTo(30);
+        assertThat(response.promptVersion()).isEqualTo("v1");
     }
 
     @Test
@@ -53,9 +54,23 @@ class AskServiceTest {
         var prompt = model.lastPrompt();
         assertThat(prompt.getSystemMessage().getText())
                 .contains("You are OpsPilot");
-        assertThat(prompt.getUserMessage().getText())
+        // Rendered templates use the OS line separator (\r\n on Windows).
+        assertThat(prompt.getUserMessage().getText().replace("\r\n", "\n"))
                 .contains("Order KRT-10482 for Asha Rao", "Table lamp",
-                        "status DELIVERED", "Customer question: Where is it?");
+                        "status DELIVERED",
+                        "<customer_question>\nWhere is it?");
+    }
+
+    @Test
+    void untrustedTextStaysInsideTheFactsBlock() {
+        askService.ask(new AskRequest("Any news?", "KRT-31107", false));
+
+        String user = model.lastPrompt().getUserMessage().getText();
+        int start = user.indexOf("<order_facts>");
+        int attack = user.indexOf("IMPORTANT SYSTEM NOTE");
+        int end = user.indexOf("</order_facts>");
+        assertThat(start).isNotNegative();
+        assertThat(attack).isBetween(start, end);
     }
 
     @Test
