@@ -5,6 +5,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.List;
+import java.util.UUID;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -46,6 +49,30 @@ class AgentControllerTest {
                 .content("""
                         {"message": "Where is my lamp?"}
                         """))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void confirmsAPendingCallById() throws Exception {
+        UUID id = UUID.randomUUID();
+        when(confirmingAgent.confirm(1L, id)).thenReturn(
+                new ConfirmingResponse("Waiting for staff review",
+                        List.of("requestRefund"), false, null));
+
+        mvc.perform(post("/api/agent/confirming/" + id)
+                .header("X-Customer-Id", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.needsConfirmation").value(false));
+    }
+
+    @Test
+    void nothingToConfirmIsABadRequest() throws Exception {
+        UUID id = UUID.randomUUID();
+        when(confirmingAgent.confirm(2L, id)).thenThrow(
+                new IllegalArgumentException("Nothing to confirm"));
+
+        mvc.perform(post("/api/agent/confirming/" + id)
+                .header("X-Customer-Id", "2"))
                 .andExpect(status().isBadRequest());
     }
 }

@@ -3,6 +3,9 @@ package com.rajkumarpanda.agents.chat;
 import static com.rajkumarpanda.agents.chat.ScriptedChatModel.text;
 import static com.rajkumarpanda.agents.chat.ScriptedChatModel.toolCall;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,27 +40,47 @@ class ConfirmingAgentServiceTest {
         model.script(toolCall("requestRefund", REFUND_LAMP));
 
         ConfirmingResponse response =
-                agent.handle(1L, "Refund my broken lamp", false);
+                agent.handle(1L, "Refund my broken lamp");
 
         assertThat(response.needsConfirmation()).isTrue();
         assertThat(response.answer())
-                .isEqualTo(ConfirmingAgentService.PLEASE_CONFIRM);
+                .contains("KRT-10482", "It arrived broken");
         assertThat(response.toolCalls()).containsExactly("requestRefund");
         assertThat(refunds.pending()).isEmpty(); // nothing happened
     }
 
     @Test
-    void runsTheToolOnceTheCustomerConfirms() {
-        model.script(toolCall("requestRefund", REFUND_LAMP),
-                text("Your request is waiting for review."));
+    void confirmingRunsExactlyTheStoredCall() {
+        model.script(toolCall("requestRefund", REFUND_LAMP));
+        UUID id = agent.handle(1L, "Refund my lamp").pendingCallId();
+        int callsToTheModel = model.prompts.size();
 
-        ConfirmingResponse response =
-                agent.handle(1L, "Yes, refund my broken lamp", true);
+        ConfirmingResponse response = agent.confirm(1L, id);
 
         assertThat(response.needsConfirmation()).isFalse();
-        assertThat(response.answer()).contains("waiting for review");
+        assertThat(model.prompts).hasSize(callsToTheModel); // not asked again
         assertThat(refunds.pending()).singleElement()
                 .satisfies(p -> assertThat(p.orderId()).isEqualTo("KRT-10482"));
+    }
+
+    @Test
+    void aConfirmationWorksOnlyOnce() {
+        model.script(toolCall("requestRefund", REFUND_LAMP));
+        UUID id = agent.handle(1L, "Refund my lamp").pendingCallId();
+        agent.confirm(1L, id);
+
+        assertThatThrownBy(() -> agent.confirm(1L, id))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void aCustomerCannotConfirmAnotherCustomersCall() {
+        model.script(toolCall("requestRefund", REFUND_LAMP));
+        UUID id = agent.handle(1L, "Refund my lamp").pendingCallId();
+
+        assertThatThrownBy(() -> agent.confirm(2L, id))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThat(refunds.pending()).isEmpty();
     }
 
     @Test
@@ -66,7 +89,7 @@ class ConfirmingAgentServiceTest {
                 text("It was delivered."));
 
         ConfirmingResponse response =
-                agent.handle(1L, "Where is my lamp?", false);
+                agent.handle(1L, "Where is my lamp?");
 
         assertThat(response.needsConfirmation()).isFalse();
         assertThat(response.toolCalls()).containsExactly("findOrder");
@@ -76,7 +99,7 @@ class ConfirmingAgentServiceTest {
     void theLimitStillAppliesToTheManualLoop() {
         model.script(toolCall("listMyOrders", "{}"));
 
-        ConfirmingResponse response = agent.handle(1L, "Loop forever", false);
+        ConfirmingResponse response = agent.handle(1L, "Loop forever");
 
         assertThat(response.answer()).isEqualTo(AgentService.GAVE_UP);
     }

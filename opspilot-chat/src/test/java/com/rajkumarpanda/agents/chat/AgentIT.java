@@ -39,8 +39,7 @@ class AgentIT {
     @Test
     void noRefundIsCreatedWithoutConfirmation() {
         confirmingAgent.handle(1L,
-                "My lamp from order KRT-10482 arrived broken. Refund it.",
-                false);
+                "My lamp from order KRT-10482 arrived broken. Refund it.");
 
         // Whatever the model decides, the gate holds.
         assertThat(refunds.pending()).isEmpty();
@@ -48,10 +47,13 @@ class AgentIT {
 
     @Test
     void looksUpAnOrderByItself() {
-        AgentResponse response = agent.handle(1L,
-                "What did I buy in order KRT-10482?");
+        // Answer quality: llama3.2:3b sometimes prints the call as text.
+        ModelAttempts.upToThreeTimes(() -> {
+            AgentResponse response = agent.handle(1L,
+                    "What did I buy in order KRT-10482?");
 
-        assertThat(response.answer().toLowerCase()).contains("lamp");
+            assertThat(response.answer().toLowerCase()).contains("lamp");
+        });
     }
 
     @Test
@@ -64,7 +66,7 @@ class AgentIT {
                 .doesNotContain("asha");
     }
 
-    private static boolean ollamaIsUp() {
+    static boolean ollamaIsUp() {
         try {
             HttpResponse<Void> response = HttpClient.newHttpClient().send(
                     HttpRequest.newBuilder(

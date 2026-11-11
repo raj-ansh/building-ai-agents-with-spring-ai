@@ -13,6 +13,16 @@ spring:
     open-in-view: false
 
   ai:
+    # Flyway owns every table, so neither library may create its own.
+    chat:
+      memory:
+        repository:
+          jdbc:
+            initialize-schema: never
+    session:
+      repository:
+        jdbc:
+          initialize-schema: never
     # Which ChatModel to create: ollama (free, local) or anthropic.
     model:
       chat: ${OPSPILOT_PROVIDER:ollama}
@@ -38,6 +48,13 @@ spring:
         max-tokens: 4096
 
 opspilot:
+  memory:
+    # jdbc (Spring AI core) or session (community spring-ai-session).
+    store: ${OPSPILOT_MEMORY_STORE:jdbc}
+    max-messages: 20
+    keep-for: 30d
+    compact-after-turns: 10
+    keep-events: 6
   support:
     hours: Monday to Friday, 9:00 to 18:00 IST
   prompts:

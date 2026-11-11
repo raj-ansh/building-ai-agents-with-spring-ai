@@ -72,7 +72,7 @@ public class OrderTools {
         return shippingService.statusOf(findOrder(orderId, context));
     }
 
-    static Long customerId(ToolContext context) {
+    public static Long customerId(ToolContext context) {
         Object id = context.getContext().get(CUSTOMER_ID);
         if (id instanceof Long customerId) {
             return customerId;

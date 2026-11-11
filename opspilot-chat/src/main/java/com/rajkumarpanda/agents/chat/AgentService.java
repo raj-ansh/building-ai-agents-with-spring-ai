@@ -51,13 +51,15 @@ public class AgentService {
     }
 
     public AgentResponse handle(Long customerId, String message) {
-        ChatResponse response = chatClient.prompt()
+        return toResponse(customerId, chatClient.prompt()
                 .user(message)
                 .tools(orderTools, supportTools, refundTools, supportHours)
                 .toolContext(Map.of(OrderTools.CUSTOMER_ID, customerId))
                 .call()
-                .chatResponse();
+                .chatResponse());
+    }
 
+    static AgentResponse toResponse(Long customerId, ChatResponse response) {
         Generation result = response.getResult();
         String answer = result.getOutput().getText();
         if (ToolCallLimitExceededException.FINISH_REASON.equals(

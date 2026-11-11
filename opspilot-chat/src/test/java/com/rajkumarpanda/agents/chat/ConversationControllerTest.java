@@ -1,0 +1,80 @@
+package com.rajkumarpanda.agents.chat;
+
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+import com.rajkumarpanda.agents.memory.CustomerPreferences;
+import com.rajkumarpanda.agents.memory.ForgetMeService;
+
+@WebMvcTest(ConversationController.class)
+class ConversationControllerTest {
+
+    static final String ID = "3f2b6c1e-8a4d-4f0e-9b7a-2c5d1e6f7a80";
+
+    @Autowired
+    MockMvc mvc;
+
+    @MockitoBean
+    ConversationService conversations;
+
+    @MockitoBean
+    CustomerPreferences preferences;
+
+    @MockitoBean
+    ForgetMeService forgetMe;
+
+    @Test
+    void startsAConversationWithANewId() throws Exception {
+        mvc.perform(post("/api/conversations"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.conversationId").isString());
+    }
+
+    @Test
+    void sendsAMessageForTheCustomerInTheHeader() throws Exception {
+        when(conversations.send(1L, ID, "Hello")).thenReturn(
+                new AgentResponse("Hi.", "stub", 50, 5));
+
+        mvc.perform(post("/api/conversations/" + ID + "/messages")
+                .header("X-Customer-Id", "1")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"message": "Hello"}
+                        """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.answer").value("Hi."));
+    }
+
+    @Test
+    void aBadConversationIdIsABadRequest() throws Exception {
+        when(conversations.send(1L, "nope", "Hello")).thenThrow(
+                new IllegalArgumentException("Bad conversation ID"));
+
+        mvc.perform(post("/api/conversations/nope/messages")
+                .header("X-Customer-Id", "1")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"message": "Hello"}
+                        """))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void forgetsTheCallerOnly() throws Exception {
+        mvc.perform(delete("/api/me/memory").header("X-Customer-Id", "3"))
+                .andExpect(status().isNoContent());
+
+        verify(forgetMe).forget(3L);
+    }
+}
