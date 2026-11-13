@@ -11,7 +11,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 
 /** Full Spring context, real database, fake model. */
-@SpringBootTest(properties = "spring.ai.model.chat=none")
+@SpringBootTest(properties = { "spring.ai.model.chat=none",
+        "spring.ai.model.embedding=none" })
 @Import({ PostgresTestContainer.class, AskServiceTest.StubModel.class })
 class AskServiceTest {
 
@@ -20,6 +21,11 @@ class AskServiceTest {
         @Bean
         StubChatModel chatModel() {
             return new StubChatModel("Your table lamp was delivered.");
+        }
+
+        @Bean
+        WordHashEmbeddingModel embeddingModel() {
+            return new WordHashEmbeddingModel();
         }
     }
 

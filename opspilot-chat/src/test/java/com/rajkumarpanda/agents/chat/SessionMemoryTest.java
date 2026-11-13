@@ -22,6 +22,7 @@ import com.rajkumarpanda.agents.memory.ConversationIds;
 /** The community session store, on the same service and tables. */
 @SpringBootTest(properties = {
         "spring.ai.model.chat=none",
+        "spring.ai.model.embedding=none",
         "opspilot.memory.store=session",
         "opspilot.memory.compact-after-turns=3",
         "opspilot.memory.keep-events=3" })

@@ -21,7 +21,8 @@ import com.rajkumarpanda.agents.memory.PreferenceKey;
 import com.rajkumarpanda.agents.tools.SupportTools;
 
 /** Memory with the real advisors and PostgreSQL, and a scripted model. */
-@SpringBootTest(properties = "spring.ai.model.chat=none")
+@SpringBootTest(properties = { "spring.ai.model.chat=none",
+        "spring.ai.model.embedding=none" })
 @Import({ PostgresTestContainer.class, AgentServiceTest.Model.class })
 class ConversationServiceTest {
 

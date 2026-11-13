@@ -18,6 +18,7 @@ import com.rajkumarpanda.agents.tools.SupportTools;
 /** The whole agent loop: real Spring AI, real tools, scripted model. */
 @SpringBootTest(properties = {
         "spring.ai.model.chat=none",
+        "spring.ai.model.embedding=none",
         "spring.ai.tools.limits.max-total-tool-calls=3" })
 @Import({ PostgresTestContainer.class, AgentServiceTest.Model.class })
 class AgentServiceTest {
@@ -27,6 +28,12 @@ class AgentServiceTest {
         @Bean
         ScriptedChatModel chatModel() {
             return new ScriptedChatModel();
+        }
+
+        /** Offline embeddings; unit tests never call Ollama. */
+        @Bean
+        WordHashEmbeddingModel embeddingModel() {
+            return new WordHashEmbeddingModel();
         }
     }
 

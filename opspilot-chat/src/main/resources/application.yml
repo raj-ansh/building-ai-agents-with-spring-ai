@@ -26,15 +26,26 @@ spring:
     # Which ChatModel to create: ollama (free, local) or anthropic.
     model:
       chat: ${OPSPILOT_PROVIDER:ollama}
-      # The Ollama starter also creates an embedding model (and would pull
-      # one at startup). We need embeddings only from Chapter 9.
-      embedding: none
+      # Embeddings stay on Ollama even when chat runs on Claude:
+      # Anthropic does not offer an embedding model.
+      embedding: ollama
     ollama:
       base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
       chat:
         model: ${OLLAMA_MODEL:llama3.2:3b}
+      embedding:
+        model: mxbai-embed-large
+        # Fail on text longer than the model's 512 tokens, instead of
+        # silently embedding only the first 512.
+        truncate: false
       init:
         pull-model-strategy: when_missing
+    vectorstore:
+      pgvector:
+        # Must match the model and the V9 migration.
+        dimensions: 1024
+        # Flyway creates the table; check it at startup.
+        schema-validation: true
     tools:
       limits:
         # Spring AI's defaults (40 per tool, 150 in total per turn) are
@@ -48,6 +59,13 @@ spring:
         max-tokens: 4096
 
 opspilot:
+  knowledge:
+    # Chapter 9: sizes 150-800 found the answers equally well; 300
+    # sends a third fewer tokens to the model than 800.
+    chunk-size: 300
+    top-k: 4
+    # Chapter 9: off-topic questions scored up to 0.46, answers 0.62+.
+    min-similarity: 0.5
   memory:
     # jdbc (Spring AI core) or session (community spring-ai-session).
     store: ${OPSPILOT_MEMORY_STORE:jdbc}

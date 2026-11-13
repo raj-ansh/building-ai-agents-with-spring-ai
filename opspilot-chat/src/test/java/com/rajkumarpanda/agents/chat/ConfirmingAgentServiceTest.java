@@ -18,6 +18,7 @@ import com.rajkumarpanda.agents.core.RefundService;
 /** The manual loop: stopping before a tool runs. */
 @SpringBootTest(properties = {
         "spring.ai.model.chat=none",
+        "spring.ai.model.embedding=none",
         "spring.ai.tools.limits.max-total-tool-calls=3" })
 @Import({ PostgresTestContainer.class, AgentServiceTest.Model.class })
 @Transactional
