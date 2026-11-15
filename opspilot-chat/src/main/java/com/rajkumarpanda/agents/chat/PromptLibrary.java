@@ -19,6 +19,7 @@ public class PromptLibrary {
     public static final String TRIAGE_TICKET = "triage-ticket";
     public static final String AGENT_SYSTEM = "agent-system";
     public static final String POLICY_SYSTEM = "policy-system";
+    public static final String POLICY_RAG = "policy-rag";
 
     private final ResourceLoader resources;
     private final String version;
@@ -28,7 +29,8 @@ public class PromptLibrary {
         this.version = props.version();
         // Fail at startup, not at the first customer request.
         List.of(CUSTOMER_SYSTEM, CUSTOMER_QUESTION, CLASSIFY_INTENT,
-                TRIAGE_TICKET, AGENT_SYSTEM, POLICY_SYSTEM).forEach(this::get);
+                TRIAGE_TICKET, AGENT_SYSTEM, POLICY_SYSTEM, POLICY_RAG)
+                .forEach(this::get);
     }
 
     public Resource get(String name) {

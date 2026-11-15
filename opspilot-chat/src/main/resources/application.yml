@@ -66,6 +66,11 @@ opspilot:
     top-k: 4
     # Chapter 9: off-topic questions scored up to 0.46, answers 0.62+.
     min-similarity: 0.5
+    # Optional pipeline steps (Chapter 10). On llama3.2:3b none of them
+    # improved the answers, and each adds work, so all are off.
+    rewrite: false
+    multi-query: false
+    rerank: false
   memory:
     # jdbc (Spring AI core) or session (community spring-ai-session).
     store: ${OPSPILOT_MEMORY_STORE:jdbc}

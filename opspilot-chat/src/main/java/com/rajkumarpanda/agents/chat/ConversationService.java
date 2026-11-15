@@ -11,6 +11,7 @@ import org.springframework.ai.tool.ToolCallback;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import com.rajkumarpanda.agents.knowledge.PolicySearchTools;
 import com.rajkumarpanda.agents.memory.ConversationIds;
 import com.rajkumarpanda.agents.memory.CustomerPreferences;
 import com.rajkumarpanda.agents.memory.PreferenceTools;
@@ -32,6 +33,7 @@ public class ConversationService {
             Advisor conversationMemory, CustomerPreferences preferences,
             OrderTools orderTools, SupportTools supportTools,
             RefundTools refundTools, PreferenceTools preferenceTools,
+            PolicySearchTools policySearch,
             @Value("${opspilot.support.hours}") String hours) {
         this.chatClient = chatClient.mutate()
                 .defaultAdvisors(conversationMemory)
@@ -40,7 +42,7 @@ public class ConversationService {
         this.preferences = preferences;
         ToolCallback supportHours = SupportHoursTool.create(hours);
         this.tools = new Object[] { orderTools, supportTools, refundTools,
-                supportHours, preferenceTools };
+                supportHours, preferenceTools, policySearch };
     }
 
     public AgentResponse send(Long customerId, String conversationId,

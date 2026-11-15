@@ -3,8 +3,10 @@ package com.rajkumarpanda.agents.chat;
 import java.util.List;
 
 /**
- * An answer and the policy pages that were retrieved for it. "Retrieved"
- * is not "used": Chapter 10 adds citations the model must give.
+ * An answer, the passages it cites, and anything wrong with its citations.
+ * An empty problems list does not prove the answer right; it proves that
+ * every citation points at a passage the model was given.
  */
-public record PolicyAnswer(String answer, List<String> sources) {
+public record PolicyAnswer(String answer, List<String> sources,
+        List<String> problems) {
 }

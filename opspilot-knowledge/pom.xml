@@ -37,6 +37,11 @@
             <groupId>org.springframework.ai</groupId>
             <artifactId>spring-ai-starter-vector-store-pgvector</artifactId>
         </dependency>
+        <!-- Modular RAG: query transformers, retrievers, post-processors. -->
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-rag</artifactId>
+        </dependency>
         <!-- QuestionAnswerAdvisor. -->
         <dependency>
             <groupId>org.springframework.ai</groupId>
