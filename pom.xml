@@ -51,6 +51,7 @@
         <module>opspilot-tools</module>
         <module>opspilot-memory</module>
         <module>opspilot-knowledge</module>
+        <module>opspilot-mcp-server</module>
         <module>opspilot-web</module>
         <module>opspilot-chat</module>
     </modules>

@@ -10,4 +10,6 @@ public interface OrderRepository extends JpaRepository<Order, String> {
     List<Order> findByCustomerIdOrderByPlacedOnDesc(Long customerId);
 
     Optional<Order> findByIdAndCustomerId(String id, Long customerId);
+
+    List<Order> findTop10ByIdStartingWithOrderByIdAsc(String prefix);
 }

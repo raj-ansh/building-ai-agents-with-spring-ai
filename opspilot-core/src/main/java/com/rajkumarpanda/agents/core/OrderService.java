@@ -26,6 +26,14 @@ public class OrderService {
         return orders.findById(id).map(OrderSummary::from);
     }
 
+    /** Up to 10 order IDs that start with the given text. */
+    public List<String> orderIdsStartingWith(String prefix) {
+        String start = prefix == null ? ""
+                : prefix.trim().toUpperCase(Locale.ROOT);
+        return orders.findTop10ByIdStartingWithOrderByIdAsc(start).stream()
+                .map(Order::getId).toList();
+    }
+
     /** Finds an order only if it belongs to the given customer. */
     public Optional<OrderSummary> findOrderOfCustomer(String orderId,
             Long customerId) {

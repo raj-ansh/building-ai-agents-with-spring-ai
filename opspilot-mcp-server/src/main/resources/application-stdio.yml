@@ -1,0 +1,20 @@
+# STDIO mode for local clients: java -jar ... --spring.profiles.active=stdio
+# The client starts the server as a child process and talks over
+# standard input and output, so nothing else may write to stdout.
+spring:
+  main:
+    web-application-type: none
+    banner-mode: off
+  ai:
+    mcp:
+      server:
+        stdio: true
+        # STDIO keeps one connection per process; it is not stateless.
+        protocol: STREAMABLE
+
+logging:
+  # No console logging at all: every stdout line must be MCP JSON.
+  pattern:
+    console: ""
+  file:
+    name: ${java.io.tmpdir}/opspilot-mcp-server.log
