@@ -1,0 +1,20 @@
+# Stateful Streamable HTTP: sessions, so tools can ask the client
+# questions (elicitation) and use its model (sampling) mid-call.
+spring:
+  ai:
+    mcp:
+      server:
+        protocol: STREAMABLE
+        # How long a request to the client may take. The default, 20 s,
+        # is too short for a person who reads and approves a question.
+        request-timeout: 5m
+        # Tell connected clients when the tool list changes (default).
+        tool-change-notification: true
+
+opspilot:
+  mcp:
+    sessions:
+      # Each session holds memory on this instance until it ends.
+      max: 200
+      # Spring AI 2.0.2 never evicts abandoned sessions by default.
+      idle-timeout: 30m

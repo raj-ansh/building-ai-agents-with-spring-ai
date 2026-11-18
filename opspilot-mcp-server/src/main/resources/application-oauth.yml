@@ -1,0 +1,6 @@
+# OAuth 2.0 instead of API keys: clients bring an access token issued
+# by this authorization server, for this server ("aud").
+opspilot:
+  mcp:
+    oauth:
+      issuer: ${KARTLY_AUTH_ISSUER:http://localhost:9000}

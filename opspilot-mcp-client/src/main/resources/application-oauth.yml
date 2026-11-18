@@ -1,0 +1,20 @@
+# Access tokens from the development authorization server (Chapter 12).
+spring:
+  security:
+    oauth2:
+      client:
+        registration:
+          kartly-orders:
+            provider: kartly-auth
+            client-id: staff-desk
+            client-secret: ${KARTLY_DESK_CLIENT_SECRET}
+            authorization-grant-type: client_credentials
+            scope: orders:read
+        provider:
+          kartly-auth:
+            token-uri: ${KARTLY_AUTH_ISSUER:http://localhost:9000}/oauth2/token
+
+opspilot:
+  desk:
+    # Must match the URL the server sees, including the host name.
+    kartly-resource: ${KARTLY_MCP_URL:http://localhost:8090}/mcp

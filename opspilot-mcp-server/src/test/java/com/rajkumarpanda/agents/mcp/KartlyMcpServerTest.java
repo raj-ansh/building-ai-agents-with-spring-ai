@@ -14,10 +14,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
+import org.springframework.test.context.ActiveProfiles;
 
 import io.modelcontextprotocol.client.McpClient;
 import io.modelcontextprotocol.client.McpSyncClient;
-import io.modelcontextprotocol.client.transport.HttpClientStreamableHttpTransport;
 import io.modelcontextprotocol.spec.McpSchema.CallToolRequest;
 import io.modelcontextprotocol.spec.McpSchema.CallToolResult;
 import io.modelcontextprotocol.spec.McpSchema.CompleteRequest;
@@ -32,6 +32,7 @@ import io.modelcontextprotocol.spec.McpSchema.Tool;
 
 /** The server over real HTTP, with the official Java MCP client. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@ActiveProfiles("test")
 @Import(PostgresTestContainer.class)
 class KartlyMcpServerTest {
 
@@ -42,8 +43,8 @@ class KartlyMcpServerTest {
 
     @BeforeEach
     void connect() {
-        client = McpClient.sync(HttpClientStreamableHttpTransport
-                .builder("http://localhost:" + port).build()).build();
+        client = McpClient.sync(TestKeys.transport(port, TestKeys.DESK))
+                .build();
         client.initialize();
     }
 
@@ -139,6 +140,7 @@ class KartlyMcpServerTest {
                         URI.create("http://localhost:" + port + "/mcp"))
                         .header("Content-Type", "application/json")
                         .header("Accept", "application/json, text/event-stream")
+                        .header("X-API-Key", TestKeys.DESK)
                         .header("Origin", "http://evil.example")
                         .POST(HttpRequest.BodyPublishers.ofString("""
                                 {"jsonrpc":"2.0","id":1,"method":"tools/list"}

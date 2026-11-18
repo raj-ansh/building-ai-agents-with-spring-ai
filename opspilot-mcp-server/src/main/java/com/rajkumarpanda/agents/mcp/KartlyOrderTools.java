@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.ai.mcp.annotation.McpTool;
 import org.springframework.ai.mcp.annotation.McpTool.McpAnnotations;
 import org.springframework.ai.mcp.annotation.McpToolParam;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Component;
 
 import com.rajkumarpanda.agents.core.OrderService;
@@ -53,6 +54,8 @@ public class KartlyOrderTools {
             annotations = @McpAnnotations(title = "Pending refunds",
                     readOnlyHint = true, destructiveHint = false,
                     idempotentHint = true, openWorldHint = false))
+    // Chapter 12: only callers with this right; others get a tool error.
+    @PreAuthorize("hasAuthority('refunds:read')")
     public List<PendingRefund> pendingRefunds() {
         return refunds.pending();
     }

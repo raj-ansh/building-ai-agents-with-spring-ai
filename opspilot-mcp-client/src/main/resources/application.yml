@@ -1,0 +1,58 @@
+spring:
+  application:
+    name: opspilot-staff-desk
+  # Read code/.env (if present) so local settings live in one file.
+  config:
+    import: optional:file:../.env[.properties]
+  main:
+    # A terminal application: no web server.
+    web-application-type: none
+    banner-mode: off
+
+  ai:
+    mcp:
+      client:
+        name: opspilot-staff-desk
+        type: SYNC
+        # A tool call can wait for the person (elicitation, sampling).
+        request-timeout: 5m
+        streamable-http:
+          connections:
+            kartly-orders:
+              url: ${KARTLY_MCP_URL:http://localhost:8090}
+    model:
+      chat: ${OPSPILOT_PROVIDER:ollama}
+      embedding: none
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      chat:
+        model: ${OLLAMA_MODEL:llama3.2:3b}
+      init:
+        pull-model-strategy: when_missing
+    anthropic:
+      api-key: ${ANTHROPIC_API_KEY:}
+      chat:
+        model: ${ANTHROPIC_MODEL:claude-sonnet-5-5}
+        max-tokens: 4096
+    tools:
+      limits:
+        max-calls-per-tool-default: 4
+        max-total-tool-calls: 10
+
+opspilot:
+  desk:
+    # Only these tools reach the model, per connection.
+    allowed-tools:
+      kartly-orders:
+        - findOrder
+        - ordersOfCustomer
+        - findCustomerOrder
+        - summarizeCustomer
+    # The most tokens a server may have this desk's model generate.
+    sampling-max-tokens: 300
+
+logging:
+  level:
+    # The terminal is for the conversation; logs say little.
+    root: WARN
+    com.rajkumarpanda.agents.desk: INFO

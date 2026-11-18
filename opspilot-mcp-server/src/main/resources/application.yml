@@ -37,3 +37,14 @@ opspilot:
     # Web pages (by Origin) that may call /mcp: none. Requests without
     # an Origin header, as sent by non-browser clients, are not affected.
     allowed-origins: ""
+    # Chapter 12: clients send "X-API-Key: <id>.<secret>". A key with
+    # no secret is switched off; with no keys, every request gets 401.
+    api-keys:
+      - id: desk
+        name: Staff desk
+        secret: ${KARTLY_MCP_DESK_SECRET:}
+        authorities: orders:read
+      - id: refunds
+        name: Refund team
+        secret: ${KARTLY_MCP_REFUNDS_SECRET:}
+        authorities: orders:read, refunds:read

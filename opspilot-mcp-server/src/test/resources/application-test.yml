@@ -1,0 +1,12 @@
+# API keys for tests only (see TestKeys).
+opspilot:
+  mcp:
+    api-keys:
+      - id: desk
+        name: Staff desk
+        secret: test-desk-secret
+        authorities: orders:read
+      - id: refunds
+        name: Refund team
+        secret: test-refunds-secret
+        authorities: orders:read, refunds:read

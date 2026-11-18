@@ -1,0 +1,29 @@
+server:
+  port: 9000
+  # Development only: listen on this machine alone.
+  address: 127.0.0.1
+
+spring:
+  application:
+    name: opspilot-auth-server
+  config:
+    import: optional:file:../.env[.properties]
+  security:
+    oauth2:
+      authorizationserver:
+        issuer: ${KARTLY_AUTH_ISSUER:http://localhost:9000}
+        client:
+          staff-desk:
+            registration:
+              client-id: staff-desk
+              # From code/.env; no default, so a missing secret stops
+              # startup. {noop} = stored as plain text: development only.
+              client-secret: "{noop}${KARTLY_DESK_CLIENT_SECRET}"
+              client-authentication-methods:
+                - client_secret_basic
+              authorization-grant-types:
+                - client_credentials
+              scopes:
+                - orders:read
+            token:
+              access-token-time-to-live: 10m
