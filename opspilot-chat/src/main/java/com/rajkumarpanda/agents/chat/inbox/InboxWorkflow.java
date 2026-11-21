@@ -36,14 +36,19 @@ public class InboxWorkflow {
     private final PolicyAssistant policy;
     private final ReplyDrafter drafter;
     private final ReplyChecks checks;
+    private final ReplyReviser reviser;
+    private final InboxProperties props;
 
     public InboxWorkflow(InboxRouter router, OrderService orders,
-            PolicyAssistant policy, ReplyDrafter drafter, ReplyChecks checks) {
+            PolicyAssistant policy, ReplyDrafter drafter, ReplyChecks checks,
+            ReplyReviser reviser, InboxProperties props) {
         this.router = router;
         this.orders = orders;
         this.policy = policy;
         this.drafter = drafter;
         this.checks = checks;
+        this.reviser = reviser;
+        this.props = props;
     }
 
     public InboxResult handle(Long customerId, String message) {
@@ -89,9 +94,30 @@ public class InboxWorkflow {
         // 5. Check (code and models, in parallel), then decide.
         List<String> problems = checks.check(draft, facts,
                 order.get().orderId(), log);
+        // 6. Evaluator-optimizer (Chapter 14): the checks evaluate, the
+        // reviser rewrites, the checks run again. Limits end the loop.
+        for (int round = 1; round <= props.reviseRounds()
+                && fixable(problems)
+                && log.totalTokens() < props.tokenBudget(); round++) {
+            String revised = reviser.revise(draft, problems, facts,
+                    message, round, log);
+            if (revised.isBlank() || revised.equals(draft)) {
+                break; // no progress: a person takes over
+            }
+            draft = revised;
+            problems = checks.check(draft, facts, order.get().orderId(),
+                    log);
+        }
         return problems.isEmpty()
                 ? result(Route.SEND_REPLY, draft, problems, intent, log)
                 : result(Route.STAFF, draft, problems, intent, log);
+    }
+
+    /** A rewrite cannot fix a check that timed out or failed. */
+    static boolean fixable(List<String> problems) {
+        return !problems.isEmpty() && problems.stream().noneMatch(p ->
+                p.contains("TIMEOUT") || p.contains("ERROR")
+                        || p.contains("INTERRUPTED"));
     }
 
     static Optional<String> orderIdIn(String message) {

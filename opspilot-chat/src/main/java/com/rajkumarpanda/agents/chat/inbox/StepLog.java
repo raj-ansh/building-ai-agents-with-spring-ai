@@ -9,12 +9,12 @@ import org.springframework.ai.chat.metadata.Usage;
 import org.springframework.ai.chat.model.ChatResponse;
 
 /** Records the steps of one workflow run. Safe for parallel steps. */
-class StepLog {
+public class StepLog {
 
     private final List<Step> steps = new CopyOnWriteArrayList<>();
 
     /** Runs one model call and records its time and tokens. */
-    <T> T model(String name, Supplier<T> call,
+    public <T> T model(String name, Supplier<T> call,
             Function<T, ChatResponse> response) {
         long start = System.nanoTime();
         T result = call.get();
@@ -29,14 +29,20 @@ class StepLog {
      * Records the time of a step without a token count: plain code, or
      * a service that makes its own model calls (counted elsewhere).
      */
-    <T> T timed(String name, Supplier<T> call) {
+    public <T> T timed(String name, Supplier<T> call) {
         long start = System.nanoTime();
         T result = call.get();
         steps.add(new Step(name, millisSince(start), 0, 0));
         return result;
     }
 
-    List<Step> steps() {
+    /** Input plus output tokens of all model steps so far. */
+    public int totalTokens() {
+        return steps.stream()
+                .mapToInt(s -> s.inputTokens() + s.outputTokens()).sum();
+    }
+
+    public List<Step> steps() {
         return List.copyOf(steps);
     }
 

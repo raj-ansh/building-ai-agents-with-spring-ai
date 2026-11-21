@@ -11,7 +11,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  */
 @ConfigurationProperties("opspilot.inbox")
 public record InboxProperties(String routerModel, String draftModel,
-        String checkModel, int promiseVotes, Duration checkTimeout) {
+        String checkModel, int promiseVotes, Duration checkTimeout,
+        int reviseRounds, int tokenBudget) {
 
     /** Options for one step: its model (if set) and its token limit. */
     static ChatOptions.Builder<?> options(String model, int maxTokens) {

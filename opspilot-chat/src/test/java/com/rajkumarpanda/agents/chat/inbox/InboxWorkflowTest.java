@@ -46,6 +46,13 @@ class InboxWorkflowTest {
         String draft = "Your lamp KRT-10482 was delivered on 3 November.";
         List<String> promiseVotes = List.of("NONE");
         String factVerdict = "SUPPORTED";
+        /** If set, the fact check answers these in turn (last repeats). */
+        List<String> factVerdicts;
+        String revised = "Your lamp KRT-10482 arrived on 3 November.";
+        final AtomicInteger factCalls = new AtomicInteger();
+        /** If true, every revision is different (round number added). */
+        boolean newTextEachRound;
+        final AtomicInteger reviseCalls = new AtomicInteger();
         long checkDelayMillis = 0;
         final AtomicInteger promiseCalls = new AtomicInteger();
 
@@ -61,7 +68,13 @@ class InboxWorkflowTest {
                 answer = promiseVotes.get(Math.min(i, promiseVotes.size() - 1));
             } else if (system.contains("Compare it with the facts")) {
                 pause();
-                answer = factVerdict;
+                int i = factCalls.getAndIncrement();
+                answer = factVerdicts == null ? factVerdict
+                        : factVerdicts.get(Math.min(i, factVerdicts.size() - 1));
+            } else if (system.contains("You improve a reply")) {
+                int round = reviseCalls.incrementAndGet();
+                answer = newTextEachRound ? revised + " (" + round + ")"
+                        : revised;
             } else {
                 answer = draft;
             }
@@ -84,16 +97,33 @@ class InboxWorkflowTest {
     final OrderService orders = mock(OrderService.class);
 
     InboxWorkflow workflow(Duration checkTimeout) {
+        return workflow(checkTimeout, 0, 6000);
+    }
+
+    InboxWorkflow workflow(Duration checkTimeout, int reviseRounds,
+            int tokenBudget) {
         ChatClient chatClient = ChatClient.create(model);
-        PromptLibrary prompts = new PromptLibrary(
-                new DefaultResourceLoader(), new PromptProperties("v2"));
+        DefaultResourceLoader resources = new DefaultResourceLoader();
+        PromptLibrary prompts = new PromptLibrary(resources,
+                new PromptProperties("v2"));
         InboxProperties props = new InboxProperties(null, null, null, 3,
-                checkTimeout);
+                checkTimeout, reviseRounds, tokenBudget);
         return new InboxWorkflow(new InboxRouter(chatClient, prompts, props),
                 orders, mock(PolicyAssistant.class),
                 new ReplyDrafter(chatClient, prompts, props),
-                new ReplyChecks(chatClient, new DefaultResourceLoader(),
-                        props));
+                new ReplyChecks(chatClient, resources, props),
+                new ReplyReviser(chatClient, resources, props), props);
+    }
+
+    InboxResult revising(int rounds, int budget) {
+        when(orders.findOrderOfCustomer("KRT-10482", 1L))
+                .thenReturn(Optional.of(LAMP));
+        return workflow(Duration.ofSeconds(10), rounds, budget)
+                .handle(1L, "Has my lamp KRT-10482 arrived?");
+    }
+
+    static List<String> names(InboxResult result) {
+        return result.steps().stream().map(Step::name).toList();
     }
 
     InboxResult handle(String message) {
@@ -220,5 +250,73 @@ class InboxWorkflowTest {
 
         assertThat(result.route()).isEqualTo(Route.STAFF);
         assertThat(result.reasons()).anyMatch(r -> r.contains("TIMEOUT"));
+    }
+
+    @Test
+    void aRevisedDraftThatPassesIsSent() {
+        model.factVerdicts = List.of("UNSUPPORTED: wrong date", "SUPPORTED");
+
+        InboxResult result = revising(2, 6000);
+
+        assertThat(result.route()).isEqualTo(Route.SEND_REPLY);
+        assertThat(result.reply()).isEqualTo(model.revised);
+        assertThat(names(result)).containsOnlyOnce("revise 1")
+                .doesNotContain("revise 2");
+    }
+
+    @Test
+    void theLoopEndsAfterTheLastRound() {
+        model.factVerdict = "UNSUPPORTED: still wrong";
+        model.newTextEachRound = true;
+
+        InboxResult result = revising(2, 6000);
+
+        assertThat(result.route()).isEqualTo(Route.STAFF);
+        assertThat(names(result)).contains("revise 1", "revise 2")
+                .doesNotContain("revise 3");
+    }
+
+    @Test
+    void aRevisionWithoutChangeEndsTheLoop() {
+        model.factVerdict = "UNSUPPORTED: wrong date";
+        model.revised = model.draft;
+
+        InboxResult result = revising(2, 6000);
+
+        assertThat(names(result)).contains("revise 1")
+                .doesNotContain("revise 2");
+    }
+
+    @Test
+    void aRewriteThatEchoesTheInputEndsTheLoop() {
+        model.factVerdict = "UNSUPPORTED: wrong date";
+        model.revised = "<facts>\nOrder KRT-10482 ...\n</facts> Sorry!";
+
+        InboxResult result = revising(2, 6000);
+
+        assertThat(result.route()).isEqualTo(Route.STAFF);
+        assertThat(result.reply()).isEqualTo(model.draft);
+        assertThat(names(result)).contains("revise 1")
+                .doesNotContain("revise 2");
+    }
+
+    @Test
+    void noRevisionBeyondTheTokenBudget() {
+        model.factVerdict = "UNSUPPORTED: wrong date";
+
+        // Route, draft and four checks already cost 660 tokens.
+        InboxResult result = revising(2, 500);
+
+        assertThat(result.route()).isEqualTo(Route.STAFF);
+        assertThat(names(result)).doesNotContain("revise 1");
+    }
+
+    @Test
+    void aCheckThatTimedOutIsNotRevised() {
+        assertThat(InboxWorkflow.fixable(List.of("fact check: TIMEOUT")))
+                .isFalse();
+        assertThat(InboxWorkflow.fixable(List.of("fact check: UNSUPPORTED")))
+                .isTrue();
+        assertThat(InboxWorkflow.fixable(List.of())).isFalse();
     }
 }

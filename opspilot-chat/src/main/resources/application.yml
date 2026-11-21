@@ -88,6 +88,10 @@ opspilot:
     promise-votes: 3
     # All checks together; a check that is late counts as failed.
     check-timeout: 120s
+    # Chapter 14: revise a draft that failed its checks, then check
+    # again. At most this many rounds, and only within the budget.
+    revise-rounds: 2
+    token-budget: 6000
   support:
     hours: Monday to Friday, 9:00 to 18:00 IST
   prompts:
