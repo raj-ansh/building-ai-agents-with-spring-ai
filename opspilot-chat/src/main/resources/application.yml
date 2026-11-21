@@ -78,6 +78,16 @@ opspilot:
     keep-for: 30d
     compact-after-turns: 10
     keep-events: 6
+  inbox:
+    # Chapter 13: one model per step. Empty = the provider's default.
+    # With Claude: claude-haiku-5-5 for routing and checks.
+    router-model: ${OPSPILOT_ROUTER_MODEL:}
+    draft-model: ${OPSPILOT_DRAFT_MODEL:}
+    check-model: ${OPSPILOT_CHECK_MODEL:}
+    # Ask the promise check this many times; the majority decides.
+    promise-votes: 3
+    # All checks together; a check that is late counts as failed.
+    check-timeout: 120s
   support:
     hours: Monday to Friday, 9:00 to 18:00 IST
   prompts:

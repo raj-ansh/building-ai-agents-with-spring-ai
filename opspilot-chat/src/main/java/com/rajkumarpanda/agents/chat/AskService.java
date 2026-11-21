@@ -71,7 +71,7 @@ public class AskService {
                 .orElse("No order found with ID " + request.orderId());
     }
 
-    static String describe(OrderSummary order) {
+    public static String describe(OrderSummary order) {
         String text = "Order %s for %s: %d x %s, total %s, status %s, "
                 .formatted(order.orderId(), order.customerName(),
                         order.quantity(), order.item(), order.total(),

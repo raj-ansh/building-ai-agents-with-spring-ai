@@ -19,7 +19,7 @@ public class IntentClassifier {
     public enum Intent { DELIVERY, REFUND, PRODUCT, OTHER }
 
     /** Few-shot examples: a question and the answer we want, in pairs. */
-    static final List<Message> EXAMPLES = List.of(
+    public static final List<Message> EXAMPLES = List.of(
             new UserMessage("My parcel was due on Monday. Where is it?"),
             new AssistantMessage("DELIVERY"),
             new UserMessage("The mug arrived cracked. I want my money back."),
@@ -49,7 +49,7 @@ public class IntentClassifier {
     }
 
     /** Models add punctuation or words; take the first known label. */
-    static Intent parse(String label) {
+    public static Intent parse(String label) {
         if (label == null) {
             return Intent.OTHER;
         }

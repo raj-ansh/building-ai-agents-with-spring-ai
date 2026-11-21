@@ -1,5 +1,6 @@
 package com.rajkumarpanda.agents.chat;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 
 /**
@@ -18,8 +19,11 @@ public record TicketTriage(
                 + "or MEDIUM")
         Urgency urgency,
 
-        @JsonPropertyDescription("Kartly order ID such as KRT-10482, "
-                + "or null if the message names none")
+        // Optional (Chapter 13): a required string forced the model to
+        // invent an ID when the message named none.
+        @JsonProperty(required = false)
+        @JsonPropertyDescription("Kartly order ID copied from the message: "
+                + "KRT- and five digits. Leave out if the message has none.")
         String orderId,
 
         @JsonPropertyDescription("One sentence for the support team")
