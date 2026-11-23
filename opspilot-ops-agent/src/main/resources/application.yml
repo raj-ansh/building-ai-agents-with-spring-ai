@@ -1,0 +1,46 @@
+spring:
+  application:
+    name: opspilot-ops-agent
+  config:
+    import: optional:file:../.env[.properties]
+  main:
+    web-application-type: none
+    banner-mode: off
+  ai:
+    model:
+      chat: ${OPSPILOT_PROVIDER:ollama}
+      embedding: none
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      chat:
+        model: ${OLLAMA_MODEL:llama3.2:3b}
+      init:
+        pull-model-strategy: when_missing
+    anthropic:
+      api-key: ${ANTHROPIC_API_KEY:}
+      chat:
+        model: ${ANTHROPIC_MODEL:claude-sonnet-5-5}
+        max-tokens: 4096
+    tools:
+      limits:
+        # An autonomous agent needs room, but not unlimited room.
+        max-calls-per-tool-default: 6
+        max-total-tool-calls: 12
+
+opspilot:
+  ops:
+    # Copied into a new temporary directory for every task.
+    template: workspace-template
+    sandbox:
+      image: alpine:3.20
+      # On Linux, use your own uid:gid if the container cannot write
+      # to the workspace (id -u, id -g).
+      user: "65534:65534"
+      memory: 256m
+      cpus: "1"
+      pids-limit: 64
+
+logging:
+  level:
+    root: WARN
+    com.rajkumarpanda.agents: INFO

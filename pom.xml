@@ -38,6 +38,9 @@
         <spring-ai-session.version>0.10.0</spring-ai-session.version>
         <!-- Community project, not part of Spring AI. See Chapter 12. -->
         <mcp-security.version>0.1.14</mcp-security.version>
+        <!-- Community project, not part of Spring AI. See Chapter 15.
+             0.13.0 is the last release built for Spring AI 2.0. -->
+        <agent-utils.version>0.13.0</agent-utils.version>
     </properties>
 
     <!--
@@ -56,6 +59,7 @@
         <module>opspilot-auth-server</module>
         <module>opspilot-mcp-server</module>
         <module>opspilot-mcp-client</module>
+        <module>opspilot-ops-agent</module>
         <module>opspilot-web</module>
         <module>opspilot-chat</module>
     </modules>

@@ -1,0 +1,7 @@
+order_id,carrier,placed_on,delivered_on,days_late
+KRT-31107,SwiftShip,2026-11-01,,4
+KRT-40388,ParcelGo,2026-11-02,,3
+KRT-10482,SwiftShip,2026-10-28,2026-11-03,1
+KRT-31544,ParcelGo,2026-10-20,2026-10-24,0
+KRT-50112,SwiftShip,2026-10-25,2026-11-04,5
+KRT-50245,ParcelGo,2026-10-26,2026-10-29,0
