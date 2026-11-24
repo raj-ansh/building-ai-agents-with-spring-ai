@@ -55,10 +55,12 @@ class KartlyMcpStdioIT {
                                 + POSTGRES.getPassword())
                 .build();
         // A Spring Boot server needs some seconds to start: wait for it.
+        // The initialize request is bounded by requestTimeout too, so
+        // both must allow for a slow start (it took 30 s on a busy PC).
         McpSyncClient client = McpClient.sync(new StdioClientTransport(
                 server, McpJsonDefaults.getMapper()))
                 .initializationTimeout(Duration.ofSeconds(120))
-                .requestTimeout(Duration.ofSeconds(30))
+                .requestTimeout(Duration.ofSeconds(120))
                 .build();
         try {
             // Any stray log line on stdout would break this handshake.

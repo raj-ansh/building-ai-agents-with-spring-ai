@@ -40,7 +40,7 @@
             <artifactId>mcp-client-security</artifactId>
             <version>${mcp-security.version}</version>
             <!-- It depends on MCP SDK 2.0.0, which would win over the
-                 2.1.0 that Spring AI 2.0.2 uses. Keep Spring AI's. -->
+                 2.1.0 that Spring AI 2.0.3 uses. Keep Spring AI's. -->
             <exclusions>
                 <exclusion>
                     <groupId>io.modelcontextprotocol.sdk</groupId>

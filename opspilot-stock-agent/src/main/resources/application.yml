@@ -1,0 +1,55 @@
+server:
+  port: ${STOCK_AGENT_PORT:8092}
+
+spring:
+  application:
+    name: opspilot-stock-agent
+  config:
+    import: optional:file:../.env[.properties]
+  ai:
+    model:
+      chat: ${OPSPILOT_PROVIDER:ollama}
+      embedding: none
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      chat:
+        model: ${OLLAMA_MODEL:llama3.2:3b}
+      init:
+        pull-model-strategy: when_missing
+    anthropic:
+      api-key: ${ANTHROPIC_API_KEY:}
+      chat:
+        # A narrow agent can use the cheaper model.
+        model: ${ANTHROPIC_MODEL:claude-haiku-5-5}
+        max-tokens: 1024
+    tools:
+      limits:
+        max-total-tool-calls: 3
+    a2a:
+      server:
+        enabled: true
+
+# The A2A Java SDK refuses every call unless a TaskAuthorizationProvider
+# is set. With spring-ai-a2a 0.4.0 a provider bean is dropped at startup,
+# so callers are checked by CallerKeys, a servlet filter, instead.
+a2a:
+  authorization:
+    required: false
+  blocking:
+    agent:
+      timeout:
+        # How long a blocking SendMessage waits before it returns the task
+        # still WORKING (default 30). Clients poll the task after that.
+        seconds: 180
+
+opspilot:
+  stock:
+    # Where clients reach this agent's JSON-RPC endpoint.
+    url: http://localhost:${server.port}/
+    # One key per calling agent. Unset keys are switched off.
+    caller-keys:
+      support: ${STOCK_AGENT_KEY_SUPPORT:}
+
+logging:
+  level:
+    com.rajkumarpanda.agents: INFO

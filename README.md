@@ -17,8 +17,8 @@ search policy documents.
 
 | Component   | Version |
 | ----------- | ------- |
-| Spring Boot | 4.1.2   |
-| Spring AI   | 2.0.2   |
+| Spring Boot | 4.1.3   |
+| Spring AI   | 2.0.3   |
 | Java        | 21      |
 
 ## Quick start

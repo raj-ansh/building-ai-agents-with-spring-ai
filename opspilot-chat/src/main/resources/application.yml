@@ -92,6 +92,11 @@ opspilot:
     # again. At most this many rounds, and only within the budget.
     revise-rounds: 2
     token-budget: 6000
+  team:
+    # Chapter 16: the warehouse's stock agent, reached over A2A.
+    stock-agent-url: ${STOCK_AGENT_URL:http://localhost:8092}
+    stock-agent-key: ${STOCK_AGENT_KEY_SUPPORT:}
+    stock-agent-timeout: 120s
   support:
     hours: Monday to Friday, 9:00 to 18:00 IST
   prompts:
