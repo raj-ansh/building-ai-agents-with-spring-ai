@@ -92,6 +92,10 @@ opspilot:
     # again. At most this many rounds, and only within the budget.
     revise-rounds: 2
     token-budget: 6000
+  chat:
+    # Chapter 17: limits of the streaming chat API.
+    max-message-length: 2000
+    stream-timeout: 180s
   team:
     # Chapter 16: the warehouse's stock agent, reached over A2A.
     stock-agent-url: ${STOCK_AGENT_URL:http://localhost:8092}

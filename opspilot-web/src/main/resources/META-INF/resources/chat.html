@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpsPilot chat</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 40rem;
+           margin: 2rem auto; padding: 0 1rem; color: #1a1a1a; }
+    #log { border: 1px solid #999; border-radius: 4px; padding: 0.5rem;
+           min-height: 12rem; }
+    .line { margin: 0.5rem 0; white-space: pre-wrap; }
+    .customer { font-weight: 600; }
+    .status { color: #555; font-style: italic; }
+    form { display: flex; gap: 0.5rem; margin-top: 1rem; }
+    input { flex: 1; padding: 0.5rem; font-size: 1rem; }
+    button { padding: 0.5rem 1rem; font-size: 1rem; }
+  </style>
+</head>
+<body>
+  <h1>OpsPilot</h1>
+  <p>Demo customer:
+    <select id="customer">
+      <option value="1">1</option><option value="2">2</option>
+      <option value="3">3</option>
+    </select>
+    <button id="restart" type="button">New conversation</button>
+  </p>
+  <div id="log" aria-live="polite"></div>
+  <p id="status" class="status"></p>
+  <form id="chat">
+    <input id="message" required maxlength="2000"
+           placeholder="Ask about an order, a refund or a product">
+    <button id="send">Send</button>
+    <button id="stop" type="button" disabled>Stop</button>
+  </form>
+
+  <script>
+    const log = document.getElementById('log');
+    const status = document.getElementById('status');
+    const customer = document.getElementById('customer');
+    const send = document.getElementById('send');
+    const stop = document.getElementById('stop');
+    const TOOLS = { findOrder: 'Looking up your order',
+      getShippingStatus: 'Checking the delivery',
+      searchPolicies: 'Reading our policies',
+      requestRefund: 'Preparing a refund request' };
+
+    function headers() {
+      return { 'Content-Type': 'application/json',
+               'X-Customer-Id': customer.value };
+    }
+
+    function line(role, text) {
+      const p = document.createElement('p');
+      p.className = 'line ' + role;
+      p.textContent = (role === 'customer' ? 'You: ' : '') + text;
+      log.append(p);
+      return p;
+    }
+
+    // The conversation ID lives in the browser, one per demo customer.
+    async function conversationId() {
+      const key = 'opspilot-conversation-' + customer.value;
+      let id = localStorage.getItem(key);
+      if (!id) {
+        const r = await fetch('/api/chat/conversations', { method: 'POST' });
+        id = (await r.json()).conversationId;
+        localStorage.setItem(key, id);
+      }
+      return id;
+    }
+
+    async function showHistory() {
+      log.textContent = '';
+      const id = await conversationId();
+      const r = await fetch('/api/chat/conversations/' + id + '/messages',
+                            { headers: headers() });
+      for (const l of await r.json()) line(l.role, l.text);
+    }
+
+    // EventSource only does GET, so read the POST response as a stream
+    // and split it into Server-Sent Events ("event:" and "data:" lines).
+    async function ask(message) {
+      line('customer', message);
+      const answer = line('assistant', '');
+      send.disabled = true; stop.disabled = false;
+      try {
+        const id = await conversationId();
+        const r = await fetch('/api/chat/conversations/' + id + '/stream', {
+          method: 'POST', headers: headers(),
+          body: JSON.stringify({ message }) });
+        if (!r.ok) {                       // a problem detail, not a stream
+          status.textContent = (await r.json()).detail;
+          return;
+        }
+        const reader = r.body.pipeThrough(new TextDecoderStream())
+                             .getReader();
+        let buffer = '';
+        for (;;) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += value;
+          let end;
+          while ((end = buffer.indexOf('\n\n')) >= 0) {
+            handle(buffer.slice(0, end), answer);
+            buffer = buffer.slice(end + 2);
+          }
+        }
+      } catch (e) {
+        status.textContent = 'Connection lost. Please try again.';
+      } finally {
+        send.disabled = false; stop.disabled = true;
+      }
+    }
+
+    function handle(frame, answer) {
+      let type = 'message', data = '';
+      for (const l of frame.split('\n')) {
+        if (l.startsWith('event:')) type = l.slice(6).trim();
+        if (l.startsWith('data:')) data += l.slice(5);
+      }
+      const event = data ? JSON.parse(data) : {};
+      if (type === 'token') { answer.textContent += event.text;
+                              status.textContent = ''; }
+      if (type === 'tool') status.textContent =
+          (TOOLS[event.text] || 'Working') + '...';
+      if (type === 'done') status.textContent =
+          event.text === 'stopped' ? 'Stopped.' : '';
+      if (type === 'error') status.textContent = event.text;
+    }
+
+    document.getElementById('chat').addEventListener('submit', e => {
+      e.preventDefault();
+      const input = document.getElementById('message');
+      ask(input.value);
+      input.value = '';
+    });
+    // Tell the server first: it notices a closed connection only when it
+    // next writes, and the model would keep running until then.
+    stop.addEventListener('click', async () => {
+      const id = await conversationId();
+      await fetch('/api/chat/conversations/' + id + '/stream',
+                  { method: 'DELETE', headers: headers() });
+    });
+    customer.addEventListener('change', showHistory);
+    document.getElementById('restart').addEventListener('click', () => {
+      localStorage.removeItem('opspilot-conversation-' + customer.value);
+      showHistory();
+    });
+    showHistory();
+  </script>
+</body>
+</html>

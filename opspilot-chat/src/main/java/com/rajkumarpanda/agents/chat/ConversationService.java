@@ -3,10 +3,16 @@ package com.rajkumarpanda.agents.chat;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
+import java.util.stream.Stream;
 
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.api.Advisor;
+import org.springframework.ai.chat.model.ChatResponse;
+import org.springframework.ai.support.ToolCallbacks;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -19,6 +25,8 @@ import com.rajkumarpanda.agents.tools.OrderTools;
 import com.rajkumarpanda.agents.tools.RefundTools;
 import com.rajkumarpanda.agents.tools.SupportHoursTool;
 import com.rajkumarpanda.agents.tools.SupportTools;
+
+import reactor.core.publisher.Flux;
 
 /** The agent with memory: one call per turn of a conversation. */
 @Service
@@ -56,6 +64,33 @@ public class ConversationService {
                         customerId, conversationId)))
                 .call()
                 .chatResponse());
+    }
+
+    /**
+     * The same agent as send(), streamed. onTool hears the name of each
+     * tool that the model calls, just before the tool runs.
+     */
+    public Flux<ChatResponse> stream(Long customerId, String conversationId,
+            String message, Consumer<String> onTool) {
+        return chatClient.prompt()
+                .system(systemPrompt + preferences.asPromptText(customerId))
+                .user(message)
+                .tools(watched(onTool))
+                .toolContext(Map.of(OrderTools.CUSTOMER_ID, customerId))
+                .advisors(a -> a.params(ConversationIds.advisorParams(
+                        customerId, conversationId)))
+                .stream()
+                .chatResponse();
+    }
+
+    private List<ToolCallback> watched(Consumer<String> onTool) {
+        return Arrays.stream(tools)
+                .flatMap(tool -> tool instanceof ToolCallback callback
+                        ? Stream.of(callback)
+                        : Arrays.stream(ToolCallbacks.from(tool)))
+                .map(tool -> (ToolCallback) new NotifyingToolCallback(tool,
+                        onTool))
+                .toList();
     }
 
     private static String read(PromptLibrary prompts) {
