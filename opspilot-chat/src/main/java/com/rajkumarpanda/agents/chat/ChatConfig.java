@@ -6,8 +6,12 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import com.rajkumarpanda.agents.chat.guard.GuardProperties;
+import com.rajkumarpanda.agents.chat.guard.PiiRedactionAdvisor;
+
 @Configuration(proxyBeanMethods = false)
-@EnableConfigurationProperties(PromptProperties.class)
+@EnableConfigurationProperties({ PromptProperties.class,
+        GuardProperties.class })
 class ChatConfig {
 
     @Bean
@@ -15,6 +19,9 @@ class ChatConfig {
         return builder
                 .defaultSystem(prompts.get(PromptLibrary.CUSTOMER_SYSTEM))
                 .defaultOptions(ChatOptions.builder().maxTokens(1024))
+                // Chapter 19: no card, Aadhaar or PAN number reaches the
+                // model or the memory, whichever agent is built from this.
+                .defaultAdvisors(new PiiRedactionAdvisor())
                 .build();
     }
 }

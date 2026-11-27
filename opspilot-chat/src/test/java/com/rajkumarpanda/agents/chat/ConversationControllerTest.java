@@ -7,23 +7,37 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.rajkumarpanda.agents.chat.security.CustomerDirectory;
+import com.rajkumarpanda.agents.chat.security.SecurityConfig;
+import com.rajkumarpanda.agents.chat.security.SignedIn;
 import com.rajkumarpanda.agents.memory.CustomerPreferences;
 import com.rajkumarpanda.agents.memory.ForgetMeService;
 
 @WebMvcTest(ConversationController.class)
+@Import(SecurityConfig.class)
 class ConversationControllerTest {
 
     static final String ID = "3f2b6c1e-8a4d-4f0e-9b7a-2c5d1e6f7a80";
 
     @Autowired
     MockMvc mvc;
+
+    @MockitoBean
+    CustomerDirectory customers;
+
+    @BeforeEach
+    void signIn() {
+        SignedIn.knowTheCustomers(customers);
+    }
 
     @MockitoBean
     ConversationService conversations;
@@ -36,7 +50,7 @@ class ConversationControllerTest {
 
     @Test
     void startsAConversationWithANewId() throws Exception {
-        mvc.perform(post("/api/conversations"))
+        mvc.perform(post("/api/conversations").with(SignedIn.customer(1)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.conversationId").isString());
     }
@@ -47,7 +61,7 @@ class ConversationControllerTest {
                 new AgentResponse("Hi.", "stub", 50, 5));
 
         mvc.perform(post("/api/conversations/" + ID + "/messages")
-                .header("X-Customer-Id", "1")
+                .with(SignedIn.customer(1))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {"message": "Hello"}
@@ -62,7 +76,7 @@ class ConversationControllerTest {
                 new IllegalArgumentException("Bad conversation ID"));
 
         mvc.perform(post("/api/conversations/nope/messages")
-                .header("X-Customer-Id", "1")
+                .with(SignedIn.customer(1))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {"message": "Hello"}
@@ -72,7 +86,7 @@ class ConversationControllerTest {
 
     @Test
     void forgetsTheCallerOnly() throws Exception {
-        mvc.perform(delete("/api/me/memory").header("X-Customer-Id", "3"))
+        mvc.perform(delete("/api/me/memory").with(SignedIn.customer(3)))
                 .andExpect(status().isNoContent());
 
         verify(forgetMe).forget(3L);

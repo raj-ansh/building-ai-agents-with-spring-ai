@@ -4,9 +4,10 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import com.rajkumarpanda.agents.chat.security.CustomerId;
 
 /** The three designs side by side, for comparing them on one message. */
 @RestController
@@ -28,10 +29,10 @@ class TeamController {
         this.handoff = handoff;
     }
 
-    /** DEMO ONLY: the customer from a header. Chapter 19 secures it. */
+    /** For the signed-in customer (Chapter 19). */
     @PostMapping("/{design}")
     TeamAnswer ask(@PathVariable String design,
-            @RequestHeader("X-Customer-Id") Long customerId,
+            @CustomerId Long customerId,
             @RequestBody TeamRequest request) {
         return switch (design) {
             case "one-agent" -> oneAgent.handle(customerId, request.message());

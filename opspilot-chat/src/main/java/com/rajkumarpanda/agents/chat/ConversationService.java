@@ -17,6 +17,10 @@ import org.springframework.ai.tool.ToolCallback;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import com.rajkumarpanda.agents.chat.guard.AuditedToolCallback;
+import com.rajkumarpanda.agents.chat.guard.GuardProperties;
+import com.rajkumarpanda.agents.chat.guard.ReplyGuardAdvisor;
+import com.rajkumarpanda.agents.chat.guard.SpotlightedToolCallback;
 import com.rajkumarpanda.agents.knowledge.PolicySearchTools;
 import com.rajkumarpanda.agents.memory.ConversationIds;
 import com.rajkumarpanda.agents.memory.CustomerPreferences;
@@ -36,17 +40,23 @@ public class ConversationService {
     private final String systemPrompt;
     private final CustomerPreferences preferences;
     private final Object[] tools;
+    private final GuardProperties guards;
 
     public ConversationService(ChatClient chatClient, PromptLibrary prompts,
             Advisor conversationMemory, CustomerPreferences preferences,
             OrderTools orderTools, SupportTools supportTools,
             RefundTools refundTools, PreferenceTools preferenceTools,
-            PolicySearchTools policySearch,
+            PolicySearchTools policySearch, GuardProperties guards,
             @Value("${opspilot.support.hours}") String hours) {
-        this.chatClient = chatClient.mutate()
-                .defaultAdvisors(conversationMemory)
-                .build();
-        this.systemPrompt = read(prompts);
+        ChatClient.Builder builder = chatClient.mutate()
+                .defaultAdvisors(conversationMemory);
+        if (guards.replyGuard()) {
+            builder.defaultAdvisors(new ReplyGuardAdvisor());
+        }
+        this.chatClient = builder.build();
+        this.guards = guards;
+        this.systemPrompt = read(prompts) + (guards.spotlightToolResults()
+                ? SpotlightedToolCallback.SYSTEM_RULE : "");
         this.preferences = preferences;
         ToolCallback supportHours = SupportHoursTool.create(hours);
         this.tools = new Object[] { orderTools, supportTools, refundTools,
@@ -58,7 +68,7 @@ public class ConversationService {
         return AgentService.toResponse(customerId, chatClient.prompt()
                 .system(systemPrompt + preferences.asPromptText(customerId))
                 .user(message)
-                .tools(tools)
+                .tools(watched(tool -> { }))
                 .toolContext(Map.of(OrderTools.CUSTOMER_ID, customerId))
                 .advisors(a -> a.params(ConversationIds.advisorParams(
                         customerId, conversationId)))
@@ -88,6 +98,13 @@ public class ConversationService {
                 .flatMap(tool -> tool instanceof ToolCallback callback
                         ? Stream.of(callback)
                         : Arrays.stream(ToolCallbacks.from(tool)))
+                // Chapter 19: every call in the audit log...
+                .map(tool -> (ToolCallback) new AuditedToolCallback(tool))
+                // ...and tool results marked as data, not instructions.
+                // Return-direct results go to the customer, not the model.
+                .map(tool -> guards.spotlightToolResults()
+                        && !tool.getToolMetadata().returnDirect()
+                        ? new SpotlightedToolCallback(tool) : tool)
                 .map(tool -> (ToolCallback) new NotifyingToolCallback(tool,
                         onTool))
                 .toList();

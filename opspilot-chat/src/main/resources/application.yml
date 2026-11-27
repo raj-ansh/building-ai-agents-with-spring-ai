@@ -92,6 +92,22 @@ opspilot:
     # again. At most this many rounds, and only within the budget.
     revise-rounds: 2
     token-budget: 6000
+  guard:
+    # Chapter 19: mark tool results as data, and replace replies that
+    # promise a refund. Both stay on; the experiment switches them off.
+    spotlight-tool-results: true
+    reply-guard: true
+  security:
+    # Chapter 19: demo sign-ins. Without OPSPILOT_DEMO_PASSWORD nobody can
+    # sign in. Real deployments use an identity provider instead.
+    demo:
+      password: ${OPSPILOT_DEMO_PASSWORD:}
+      customers:
+        - asha.rao@example.com
+        - daniel.ortiz@example.com
+        - mei.lin@example.com
+      staff: staff@kartly.example
+      admin: admin@kartly.example
   chat:
     # Chapter 17: limits of the streaming chat API.
     max-message-length: 2000

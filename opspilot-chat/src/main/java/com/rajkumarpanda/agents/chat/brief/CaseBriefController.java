@@ -20,8 +20,8 @@ class CaseBriefController {
     }
 
     /**
-     * DEMO ONLY: a staff endpoint without staff login, and the customer
-     * from a header. Chapter 19 secures both.
+     * Staff only (Chapter 19). Staff act for any customer, so the
+     * customer ID is a parameter here, from a trusted caller.
      */
     @PostMapping("/brief")
     CaseBrief brief(@RequestHeader("X-Customer-Id") Long customerId,

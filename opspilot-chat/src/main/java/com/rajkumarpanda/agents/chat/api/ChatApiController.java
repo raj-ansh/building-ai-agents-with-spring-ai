@@ -13,19 +13,18 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.rajkumarpanda.agents.chat.security.CustomerId;
 import com.rajkumarpanda.agents.memory.ConversationIds;
 
 import reactor.core.publisher.Flux;
 
 /**
  * The chat API for the browser: start a conversation, read its history,
- * and stream a reply. DEMO ONLY: the customer comes from a header;
- * Chapter 19 replaces it with a login.
+ * and stream a reply, for the signed-in customer (Chapter 19).
  */
 @RestController
 @RequestMapping("/api/chat")
@@ -57,7 +56,7 @@ class ChatApiController {
 
     /** The stored history: what the customer and the assistant said. */
     @GetMapping("/conversations/{id}/messages")
-    List<Line> history(@RequestHeader("X-Customer-Id") Long customerId,
+    List<Line> history(@CustomerId Long customerId,
             @PathVariable String id) {
         return memory.get(ConversationIds.memoryId(customerId, id)).stream()
                 .filter(m -> m.getMessageType() == MessageType.USER
@@ -72,7 +71,7 @@ class ChatApiController {
     @PostMapping(path = "/conversations/{id}/stream",
             produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     Flux<ServerSentEvent<ChatEvent>> stream(
-            @RequestHeader("X-Customer-Id") Long customerId,
+            @CustomerId Long customerId,
             @PathVariable String id, @RequestBody MessageRequest request) {
         ConversationIds.memoryId(customerId, id);       // rejects bad IDs
         return streams.stream(customerId, id, request.message())
@@ -89,7 +88,7 @@ class ChatApiController {
      */
     @DeleteMapping("/conversations/{id}/stream")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    void stop(@RequestHeader("X-Customer-Id") Long customerId,
+    void stop(@CustomerId Long customerId,
             @PathVariable String id) {
         streams.stop(customerId);
     }

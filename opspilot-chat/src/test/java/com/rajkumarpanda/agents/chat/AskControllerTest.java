@@ -13,19 +13,28 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
+import com.rajkumarpanda.agents.chat.security.CustomerDirectory;
+import com.rajkumarpanda.agents.chat.security.SecurityConfig;
+import com.rajkumarpanda.agents.chat.security.SignedIn;
+
 import reactor.core.publisher.Flux;
 
 /** The HTTP layer only: real JSON in, real JSON out, services mocked. */
 @WebMvcTest(AskController.class)
+@Import(SecurityConfig.class)
 class AskControllerTest {
 
     @Autowired
     MockMvc mvc;
+
+    @MockitoBean
+    CustomerDirectory customers;
 
     @MockitoBean
     AskService askService;
@@ -41,7 +50,7 @@ class AskControllerTest {
         when(askService.ask(any())).thenReturn(new AskResponse(
                 "Hello from OpsPilot.", "stub", 10, 5, "v1"));
 
-        mvc.perform(post("/api/ask")
+        mvc.perform(post("/api/ask").with(SignedIn.customer(1))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {"question": "Hi"}
@@ -57,7 +66,7 @@ class AskControllerTest {
         when(intentClassifier.classify("Where is my parcel?"))
                 .thenReturn(IntentClassifier.Intent.DELIVERY);
 
-        mvc.perform(post("/api/intent")
+        mvc.perform(post("/api/intent").with(SignedIn.customer(1))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {"message": "Where is my parcel?"}
@@ -70,7 +79,7 @@ class AskControllerTest {
     void streamsJsonChunksAndADoneEvent() throws Exception {
         when(askService.stream(any())).thenReturn(Flux.just("Hello", " world"));
 
-        MvcResult started = mvc.perform(get("/api/ask/stream")
+        MvcResult started = mvc.perform(get("/api/ask/stream").with(SignedIn.customer(1))
                 .param("question", "Hi"))
                 .andExpect(request().asyncStarted())
                 .andReturn();

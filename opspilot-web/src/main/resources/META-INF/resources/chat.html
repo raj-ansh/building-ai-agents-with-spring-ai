@@ -19,12 +19,9 @@
 </head>
 <body>
   <h1>OpsPilot</h1>
-  <p>Demo customer:
-    <select id="customer">
-      <option value="1">1</option><option value="2">2</option>
-      <option value="3">3</option>
-    </select>
+  <p>
     <button id="restart" type="button">New conversation</button>
+    <a href="/logout">Sign out</a>
   </p>
   <div id="log" aria-live="polite"></div>
   <p id="status" class="status"></p>
@@ -38,7 +35,6 @@
   <script>
     const log = document.getElementById('log');
     const status = document.getElementById('status');
-    const customer = document.getElementById('customer');
     const send = document.getElementById('send');
     const stop = document.getElementById('stop');
     const TOOLS = { findOrder: 'Looking up your order',
@@ -46,9 +42,14 @@
       searchPolicies: 'Reading our policies',
       requestRefund: 'Preparing a refund request' };
 
+    // Signed in with a session cookie, so every change must carry the
+    // CSRF token that Spring Security put in the XSRF-TOKEN cookie.
     function headers() {
+      const token = document.cookie.split('; ')
+          .find(c => c.startsWith('XSRF-TOKEN='));
       return { 'Content-Type': 'application/json',
-               'X-Customer-Id': customer.value };
+               'X-XSRF-TOKEN': token ? decodeURIComponent(
+                   token.split('=')[1]) : '' };
     }
 
     function line(role, text) {
@@ -59,12 +60,14 @@
       return p;
     }
 
-    // The conversation ID lives in the browser, one per demo customer.
+    // The conversation ID lives in the browser. The server prefixes it
+    // with the signed-in customer, so it is useless to anyone else.
     async function conversationId() {
-      const key = 'opspilot-conversation-' + customer.value;
+      const key = 'opspilot-conversation';
       let id = localStorage.getItem(key);
       if (!id) {
-        const r = await fetch('/api/chat/conversations', { method: 'POST' });
+        const r = await fetch('/api/chat/conversations',
+                              { method: 'POST', headers: headers() });
         id = (await r.json()).conversationId;
         localStorage.setItem(key, id);
       }
@@ -143,9 +146,8 @@
       await fetch('/api/chat/conversations/' + id + '/stream',
                   { method: 'DELETE', headers: headers() });
     });
-    customer.addEventListener('change', showHistory);
     document.getElementById('restart').addEventListener('click', () => {
-      localStorage.removeItem('opspilot-conversation-' + customer.value);
+      localStorage.removeItem('opspilot-conversation');
       showHistory();
     });
     showHistory();

@@ -17,6 +17,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.util.List;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.messages.AssistantMessage;
@@ -24,21 +25,35 @@ import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+
+import com.rajkumarpanda.agents.chat.security.CustomerDirectory;
+import com.rajkumarpanda.agents.chat.security.SecurityConfig;
+import com.rajkumarpanda.agents.chat.security.SignedIn;
 import org.springframework.test.web.servlet.MvcResult;
 
 import reactor.core.publisher.Flux;
 
 /** The chat API's HTTP layer: SSE format, history and errors. */
 @WebMvcTest(ChatApiController.class)
+@Import(SecurityConfig.class)
 class ChatApiControllerTest {
 
     static final String ID = "1b4e28ba-2fa1-11d2-883f-0016d3cca427";
 
     @Autowired
     MockMvc mvc;
+
+    @MockitoBean
+    CustomerDirectory customers;
+
+    @BeforeEach
+    void signIn() {
+        SignedIn.knowTheCustomers(customers);
+    }
 
     @MockitoBean
     ChatStreamService streams;
@@ -54,7 +69,7 @@ class ChatApiControllerTest {
 
         MvcResult started = mvc.perform(post("/api/chat/conversations/"
                         + ID + "/stream")
-                .header("X-Customer-Id", "1")
+                .with(SignedIn.customer(1))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"message\":\"Hi\"}"))
                 .andExpect(request().asyncStarted())
@@ -81,7 +96,7 @@ class ChatApiControllerTest {
                 .thenThrow(new ChatApiErrors.Busy());
 
         mvc.perform(post("/api/chat/conversations/" + ID + "/stream")
-                .header("X-Customer-Id", "1")
+                .with(SignedIn.customer(1))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"message\":\"Hi\"}"))
                 .andExpect(status().isTooManyRequests())
@@ -93,7 +108,7 @@ class ChatApiControllerTest {
     @Test
     void aBadConversationIdIsRejected() throws Exception {
         mvc.perform(post("/api/chat/conversations/x:customer-2:0/stream")
-                .header("X-Customer-Id", "1")
+                .with(SignedIn.customer(1))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"message\":\"Hi\"}"))
                 .andExpect(status().isBadRequest())
@@ -104,7 +119,7 @@ class ChatApiControllerTest {
     @Test
     void stopIsAnExplicitRequest() throws Exception {
         mvc.perform(delete("/api/chat/conversations/" + ID + "/stream")
-                .header("X-Customer-Id", "1"))
+                .with(SignedIn.customer(1)))
                 .andExpect(status().isNoContent());
 
         verify(streams).stop(1L);
@@ -118,7 +133,7 @@ class ChatApiControllerTest {
                 new AssistantMessage("Yes, on November 3.")));
 
         mvc.perform(get("/api/chat/conversations/" + ID + "/messages")
-                .header("X-Customer-Id", "1"))
+                .with(SignedIn.customer(1)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(2))
                 .andExpect(jsonPath("$[0].role").value("customer"))

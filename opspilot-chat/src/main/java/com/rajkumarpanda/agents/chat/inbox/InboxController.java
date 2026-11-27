@@ -20,8 +20,8 @@ class InboxController {
     }
 
     /**
-     * DEMO ONLY: the customer ID comes from a request header, as for
-     * /api/agent (Chapter 6). Chapter 19 takes it from Spring Security.
+     * Staff and mail systems only (Chapter 19): the caller has already
+     * matched the email to a customer, so the ID is a parameter here.
      */
     @PostMapping("/inbox")
     InboxResult handle(@RequestHeader("X-Customer-Id") Long customerId,

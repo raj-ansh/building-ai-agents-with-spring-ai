@@ -7,10 +7,11 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+
+import com.rajkumarpanda.agents.chat.security.CustomerId;
 
 @RestController
 @RequestMapping("/api")
@@ -28,26 +29,23 @@ class AgentController {
         this.confirmingAgent = confirmingAgent;
     }
 
-    /**
-     * DEMO ONLY: the customer ID comes from a request header. Anyone can
-     * send any ID. Chapter 19 takes it from Spring Security instead.
-     */
+    /** The customer is the signed-in user (Chapter 19), never a header. */
     @PostMapping("/agent")
-    AgentResponse agent(@RequestHeader("X-Customer-Id") Long customerId,
+    AgentResponse agent(@CustomerId Long customerId,
             @RequestBody AgentRequest request) {
         return agentService.handle(customerId, request.message());
     }
 
     @PostMapping("/agent/confirming")
     ConfirmingResponse confirming(
-            @RequestHeader("X-Customer-Id") Long customerId,
+            @CustomerId Long customerId,
             @RequestBody AgentRequest request) {
         return confirmingAgent.handle(customerId, request.message());
     }
 
     @PostMapping("/agent/confirming/{pendingCallId}")
     ConfirmingResponse confirm(
-            @RequestHeader("X-Customer-Id") Long customerId,
+            @CustomerId Long customerId,
             @PathVariable UUID pendingCallId) {
         return confirmingAgent.confirm(customerId, pendingCallId);
     }
