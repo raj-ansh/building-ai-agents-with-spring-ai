@@ -19,5 +19,5 @@ jobs:
           distribution: temurin
           java-version: ${{ matrix.java }}
           cache: maven
-      - name: Build and test (Ollama via Testcontainers, no paid key)
+      - name: Build and test (model ITs skip without Ollama; see eval.yml)
         run: mvn -B verify

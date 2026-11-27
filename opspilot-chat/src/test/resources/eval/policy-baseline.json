@@ -1,0 +1,5 @@
+{
+  "codeCheckPassRate": 0.83,
+  "tolerance": 0.10,
+  "measured": "2026-11-25, llama3.2:3b, run 3 of PolicyEvaluation: 20 of 24 cases passed the code check (C09 failed with a model error and counts as a fail)."
+}

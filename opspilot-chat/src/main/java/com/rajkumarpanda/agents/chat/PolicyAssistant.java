@@ -43,6 +43,19 @@ public class PolicyAssistant {
         return ask(question, forCustomers);
     }
 
+    /** An answer and the passages it was based on, for evaluation. */
+    public record Grounded(String answer, List<Document> passages) {
+    }
+
+    /** A customer answer with its retrieved passages (Chapter 18). */
+    public Grounded askAsCustomerWithContext(String question) {
+        ChatResponse response = respond(question, forCustomers);
+        return new Grounded(response.getResult().getOutput().getText(),
+                response.getMetadata().getOrDefault(
+                        RetrievalAugmentationAdvisor.DOCUMENT_CONTEXT,
+                        List.of()));
+    }
+
     public PolicyAnswer askAsStaff(String question) {
         return ask(question, forStaff);
     }

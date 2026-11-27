@@ -1,0 +1,27 @@
+name: eval
+
+# The quality gate of Chapter 18: the golden set on a real model, nightly
+# and on demand. It is too slow for every push, and it needs no paid key:
+# Ollama runs in a Testcontainers container on the runner.
+on:
+  schedule:
+    - cron: "30 1 * * *"
+  workflow_dispatch:
+
+jobs:
+  policy-quality-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - name: Golden set on llama3.2:3b, code check against the baseline
+        run: >
+          mvn -B -pl opspilot-chat -am verify -Deval=true
+          -Dit.test=PolicyQualityGateIT -Dtest=NoSuchTest
+          -Dsurefire.failIfNoSpecifiedTests=false
+          -Dfailsafe.failIfNoSpecifiedTests=false
