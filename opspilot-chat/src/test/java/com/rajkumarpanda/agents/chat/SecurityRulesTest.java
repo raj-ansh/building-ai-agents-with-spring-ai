@@ -78,6 +78,15 @@ class SecurityRulesTest {
                 .andExpect(status().isForbidden());
     }
 
+    /** Chapter 20: metrics show what the business spends and on what. */
+    @Test
+    void actuatorEndpointsAreForAdmins() throws Exception {
+        mvc.perform(get("/actuator/metrics").with(SignedIn.customer(2)))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/actuator/metrics").with(SignedIn.staff()))
+                .andExpect(status().isForbidden());
+    }
+
     @Test
     void browsersAreSentToTheLoginPage() throws Exception {
         mvc.perform(get("/chat.html").accept(MediaType.TEXT_HTML))

@@ -8,6 +8,8 @@ import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.core.io.ResourceLoader;
 import org.springframework.stereotype.Component;
 
+import com.rajkumarpanda.agents.chat.observe.CallTags;
+
 /**
  * The optimizer of an evaluator-optimizer loop: rewrites a draft with
  * the problems that the checks (the evaluator) found.
@@ -23,6 +25,8 @@ class ReplyReviser {
     ReplyReviser(ChatClient chatClient, ResourceLoader resources,
             InboxProperties props) {
         this.chatClient = chatClient.mutate()
+                .defaultAdvisors(a -> a.param(CallTags.FEATURE,
+                        "inbox-revise"))
                 .defaultSystem(resources.getResource(
                         "classpath:prompts/inbox/revise.st"))
                 .defaultOptions(

@@ -21,6 +21,8 @@ import com.rajkumarpanda.agents.chat.guard.AuditedToolCallback;
 import com.rajkumarpanda.agents.chat.guard.GuardProperties;
 import com.rajkumarpanda.agents.chat.guard.ReplyGuardAdvisor;
 import com.rajkumarpanda.agents.chat.guard.SpotlightedToolCallback;
+import com.rajkumarpanda.agents.chat.observe.CallTags;
+import com.rajkumarpanda.agents.chat.observe.CustomerNotesAdvisor;
 import com.rajkumarpanda.agents.knowledge.PolicySearchTools;
 import com.rajkumarpanda.agents.memory.ConversationIds;
 import com.rajkumarpanda.agents.memory.CustomerPreferences;
@@ -49,7 +51,10 @@ public class ConversationService {
             PolicySearchTools policySearch, GuardProperties guards,
             @Value("${opspilot.support.hours}") String hours) {
         ChatClient.Builder builder = chatClient.mutate()
-                .defaultAdvisors(conversationMemory);
+                .defaultAdvisors(conversationMemory,
+                        new CustomerNotesAdvisor())
+                .defaultAdvisors(a -> a.param(CallTags.FEATURE,
+                        "conversation"));
         if (guards.replyGuard()) {
             builder.defaultAdvisors(new ReplyGuardAdvisor());
         }
@@ -66,12 +71,14 @@ public class ConversationService {
     public AgentResponse send(Long customerId, String conversationId,
             String message) {
         return AgentService.toResponse(customerId, chatClient.prompt()
-                .system(systemPrompt + preferences.asPromptText(customerId))
+                .system(systemPrompt)
                 .user(message)
                 .tools(watched(tool -> { }))
                 .toolContext(Map.of(OrderTools.CUSTOMER_ID, customerId))
                 .advisors(a -> a.params(ConversationIds.advisorParams(
-                        customerId, conversationId)))
+                        customerId, conversationId))
+                        .param(CustomerNotesAdvisor.NOTES,
+                                preferences.asPromptText(customerId)))
                 .call()
                 .chatResponse());
     }
@@ -83,12 +90,14 @@ public class ConversationService {
     public Flux<ChatResponse> stream(Long customerId, String conversationId,
             String message, Consumer<String> onTool) {
         return chatClient.prompt()
-                .system(systemPrompt + preferences.asPromptText(customerId))
+                .system(systemPrompt)
                 .user(message)
                 .tools(watched(onTool))
                 .toolContext(Map.of(OrderTools.CUSTOMER_ID, customerId))
                 .advisors(a -> a.params(ConversationIds.advisorParams(
-                        customerId, conversationId)))
+                        customerId, conversationId))
+                        .param(CustomerNotesAdvisor.NOTES,
+                                preferences.asPromptText(customerId)))
                 .stream()
                 .chatResponse();
     }

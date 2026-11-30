@@ -42,6 +42,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/staff/**", "/api/inbox")
                         .hasRole("STAFF")
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/actuator/health").permitAll()
+                        .requestMatchers("/actuator/**").hasRole("ADMIN")
                         .requestMatchers("/api/**", "/chat.html")
                         .authenticated()
                         .anyRequest().permitAll())

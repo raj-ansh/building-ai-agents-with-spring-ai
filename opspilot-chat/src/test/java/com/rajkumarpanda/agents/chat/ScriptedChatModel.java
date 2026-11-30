@@ -15,6 +15,8 @@ import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.model.tool.ToolCallingChatOptions;
 
+import reactor.core.publisher.Flux;
+
 /**
  * A ChatModel that plays a script: each call returns the next scripted
  * assistant message (the last one repeats). Messages can request tools,
@@ -71,6 +73,12 @@ class ScriptedChatModel implements ChatModel {
                         .model("scripted-model")
                         .usage(new DefaultUsage(200, 20))
                         .build());
+    }
+
+    /** Each step as one chunk, so tests can drive the streaming loop. */
+    @Override
+    public Flux<ChatResponse> stream(Prompt prompt) {
+        return Flux.defer(() -> Flux.just(call(prompt)));
     }
 
     /** The tool results Spring AI sent back in the last prompt. */

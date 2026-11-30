@@ -117,7 +117,12 @@ class ConversationServiceTest {
         model.script(text("Hello again."));
         conversations.send(3L, ConversationIds.newConversation(), "Hello");
 
-        assertThat(model.prompts.getLast().getSystemMessage().getText())
+        // Chapter 20: in a second system message, after the fixed one.
+        List<Message> prompt = model.prompts.getLast().getInstructions();
+        assertThat(prompt.get(0).getText()).doesNotContain("EVENING");
+        assertThat(prompt.get(1).getMessageType())
+                .isEqualTo(MessageType.SYSTEM);
+        assertThat(prompt.get(1).getText())
                 .contains("preferred delivery time: EVENING");
     }
 

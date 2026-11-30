@@ -13,6 +13,7 @@ import org.springframework.ai.tool.ToolCallback;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import com.rajkumarpanda.agents.chat.observe.CallTags;
 import com.rajkumarpanda.agents.tools.OrderTools;
 import com.rajkumarpanda.agents.tools.RefundTools;
 import com.rajkumarpanda.agents.tools.SupportHoursTool;
@@ -43,6 +44,7 @@ public class AgentService {
             @Value("${opspilot.support.hours}") String hours) {
         this.chatClient = chatClient.mutate()
                 .defaultSystem(prompts.get(PromptLibrary.AGENT_SYSTEM))
+                .defaultAdvisors(a -> a.param(CallTags.FEATURE, "agent"))
                 .build();
         this.orderTools = orderTools;
         this.supportTools = supportTools;
