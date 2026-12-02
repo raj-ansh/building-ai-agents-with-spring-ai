@@ -20,13 +20,19 @@ import tools.jackson.databind.json.JsonMapper;
  * back scripted replies. It shows what Spring AI sends and how it reads
  * usage numbers. It caches nothing and says nothing about real Claude.
  */
-class FakeClaude implements AutoCloseable {
+public class FakeClaude implements AutoCloseable {
 
-    final List<JsonNode> requests = new CopyOnWriteArrayList<>();
+    public final List<JsonNode> requests = new CopyOnWriteArrayList<>();
     private final Queue<String> replies = new ConcurrentLinkedQueue<>();
+    private final Queue<Failure> failures = new ConcurrentLinkedQueue<>();
+
+    /** An HTTP error, with headers given as name, value, name, value. */
+    private record Failure(int status, String... headers) {
+    }
+
     private final HttpServer server;
 
-    FakeClaude() {
+    public FakeClaude() {
         try {
             server = HttpServer.create(new InetSocketAddress(
                     InetAddress.getLoopbackAddress(), 0), 0);
@@ -36,6 +42,21 @@ class FakeClaude implements AutoCloseable {
         server.createContext("/v1/messages", exchange -> {
             requests.add(JsonMapper.shared().readTree(
                     exchange.getRequestBody().readAllBytes()));
+            Failure failure = failures.poll();
+            if (failure != null) {
+                for (int i = 0; i < failure.headers().length; i += 2) {
+                    exchange.getResponseHeaders().add(failure.headers()[i],
+                            failure.headers()[i + 1]);
+                }
+                byte[] error = """
+                        {"type": "error", "error": {"type": "api_error",
+                         "message": "Scripted failure"}}"""
+                        .getBytes(StandardCharsets.UTF_8);
+                exchange.sendResponseHeaders(failure.status(), error.length);
+                exchange.getResponseBody().write(error);
+                exchange.close();
+                return;
+            }
             String next = replies.poll();
             byte[] body = (next == null ? "{}" : next)
                     .getBytes(StandardCharsets.UTF_8);
@@ -49,23 +70,25 @@ class FakeClaude implements AutoCloseable {
         server.start();
     }
 
-    String url() {
+    public String url() {
         return "http://localhost:" + server.getAddress().getPort();
     }
 
-    void reset() {
+    public void reset() {
         requests.clear();
         replies.clear();
+        failures.clear();
     }
 
-    void text(String text, int input, int write, int read, int output) {
+    public void text(String text, int input, int write, int read,
+            int output) {
         reply("""
                 {"type": "text", "text": "%s"}""".formatted(text),
                 "end_turn", input, write, read, output);
     }
 
-    void toolUse(String tool, String json, int input, int write, int read,
-            int output) {
+    public void toolUse(String tool, String json, int input, int write,
+            int read, int output) {
         reply("""
                 {"type": "tool_use", "id": "toolu_1", "name": "%s",
                  "input": %s}""".formatted(tool, json),
@@ -83,6 +106,13 @@ class FakeClaude implements AutoCloseable {
                    "cache_read_input_tokens": %d}}
                 """.formatted(content, stopReason, input, output, write,
                 read));
+    }
+
+    /** The next calls fail with this status, before any reply. */
+    public void fail(int status, int times, String... headers) {
+        for (int i = 0; i < times; i++) {
+            failures.add(new Failure(status, headers));
+        }
     }
 
     @Override

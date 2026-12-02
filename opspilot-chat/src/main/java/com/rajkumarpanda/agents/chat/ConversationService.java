@@ -15,6 +15,7 @@ import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.support.ToolCallbacks;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.resilience.annotation.ConcurrencyLimit;
 import org.springframework.stereotype.Service;
 
 import com.rajkumarpanda.agents.chat.guard.AuditedToolCallback;
@@ -68,6 +69,10 @@ public class ConversationService {
                 supportHours, preferenceTools, policySearch };
     }
 
+    // Chapter 21: a limit on turns at the same time. Beyond it, 503.
+    @ConcurrencyLimit(
+            limitString = "${opspilot.reliability.max-concurrent-turns}",
+            policy = ConcurrencyLimit.ThrottlePolicy.REJECT)
     public AgentResponse send(Long customerId, String conversationId,
             String message) {
         return AgentService.toResponse(customerId, chatClient.prompt()

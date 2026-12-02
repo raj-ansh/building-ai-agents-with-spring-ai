@@ -4,6 +4,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -13,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.resilience.InvocationRejectedException;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -68,6 +70,24 @@ class ConversationControllerTest {
                         """))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.answer").value("Hi."));
+    }
+
+    /** Chapter 21: a full agent says so, with a time to try again. */
+    @Test
+    void aBusyAgentIsServiceUnavailable() throws Exception {
+        when(conversations.send(1L, ID, "Hello")).thenThrow(
+                new InvocationRejectedException("Limit reached", this));
+
+        mvc.perform(post("/api/conversations/" + ID + "/messages")
+                .with(SignedIn.customer(1))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"message": "Hello"}
+                        """))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(header().string("Retry-After", "5"))
+                .andExpect(jsonPath("$.title")
+                        .value("The assistant is busy"));
     }
 
     @Test
