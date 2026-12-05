@@ -102,8 +102,8 @@ process, which is what you want here: Bedrock is the only one.
 
 There is no single answer; here is the method with the chapter's numbers.
 
-- Infrastructure, fixed: about $171 a month (Table 22.2).
-- Model, per turn: $0.00532 with Sonnet 5.5, $0.000282 with Haiku 5.5 (Table 22.3).
+- Infrastructure, fixed: about $171 a month (Table 22.3).
+- Model, per turn: $0.00532 with Sonnet 5.5, $0.000282 with Haiku 5.5 (Table 22.4).
 - Break-even with Sonnet: 171 / 0.00532 = about 32,000 turns a month, or about 1,070 a day.
 - With Haiku: 171 / 0.000282 = about 607,000 turns a month, about 20,000 a day.
 
