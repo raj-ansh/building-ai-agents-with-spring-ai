@@ -33,6 +33,13 @@ public final class SignedIn {
                         .postProcessRequest(request));
     }
 
+    /** An administrator (Chapter 23: the agent inventory). */
+    public static RequestPostProcessor admin() {
+        return request -> csrf().postProcessRequest(
+                user("admin@kartly.example").roles("ADMIN")
+                        .postProcessRequest(request));
+    }
+
     /** Teaches a mocked directory the seeded customers. */
     public static void knowTheCustomers(CustomerDirectory directory) {
         EMAILS.forEach((id, email) ->

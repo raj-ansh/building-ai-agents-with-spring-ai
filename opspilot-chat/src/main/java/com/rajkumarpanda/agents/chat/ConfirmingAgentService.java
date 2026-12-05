@@ -40,7 +40,8 @@ import com.rajkumarpanda.agents.tools.RefundTools;
 @Service
 public class ConfirmingAgentService {
 
-    static final Set<String> NEEDS_CONFIRMATION = Set.of("requestRefund");
+    public static final Set<String> NEEDS_CONFIRMATION =
+            Set.of("requestRefund");
 
     static final String PLEASE_CONFIRM = "I can ask our support team to "
             + "refund order %s. Reason: %s. Shall I go ahead?";

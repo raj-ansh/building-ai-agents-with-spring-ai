@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.rajkumarpanda.agents.chat.rollout.RolloutService;
 import com.rajkumarpanda.agents.chat.security.CustomerId;
 import com.rajkumarpanda.agents.memory.ConversationIds;
 import com.rajkumarpanda.agents.memory.CustomerPreferences;
@@ -30,11 +31,12 @@ class ConversationController {
     record MessageRequest(String message) {
     }
 
-    private final ConversationService conversations;
+    // Chapter 23: the rollout decides who talks to the agent.
+    private final RolloutService conversations;
     private final CustomerPreferences preferences;
     private final ForgetMeService forgetMe;
 
-    ConversationController(ConversationService conversations,
+    ConversationController(RolloutService conversations,
             CustomerPreferences preferences, ForgetMeService forgetMe) {
         this.conversations = conversations;
         this.preferences = preferences;

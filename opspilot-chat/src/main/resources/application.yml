@@ -88,12 +88,13 @@ spring:
           multi-block-system-caching: true
 
 # Chapter 20: metrics and traces go to the collector over OTLP (push).
-# Nothing is published on /actuator except health.
+# Nothing is published on /actuator except health, and (Chapter 23,
+# administrators only) the agent inventory.
 management:
   endpoints:
     web:
       exposure:
-        include: health
+        include: health, agents
   tracing:
     sampling:
       # Spring Boot's default is 0.1: nine of ten traces are dropped.
@@ -122,6 +123,12 @@ management:
         spring.ai.tool: 2m
 
 opspilot:
+  rollout:
+    # Chapter 23: the share of customers who talk to the agent (0-100).
+    # The others are handed to staff; with shadow on, the agent drafts
+    # an answer for staff to judge.
+    live-percent: ${OPSPILOT_LIVE_PERCENT:100}
+    shadow: ${OPSPILOT_SHADOW:false}
   reliability:
     # Spring AI's RetryTemplate (Ollama): retries, and all attempts and
     # waits together. Claude: spring.ai.anthropic.max-retries.

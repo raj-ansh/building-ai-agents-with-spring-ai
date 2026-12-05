@@ -18,6 +18,7 @@ import org.springframework.resilience.InvocationRejectedException;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.rajkumarpanda.agents.chat.rollout.RolloutService;
 import com.rajkumarpanda.agents.chat.security.CustomerDirectory;
 import com.rajkumarpanda.agents.chat.security.SecurityConfig;
 import com.rajkumarpanda.agents.chat.security.SignedIn;
@@ -42,7 +43,7 @@ class ConversationControllerTest {
     }
 
     @MockitoBean
-    ConversationService conversations;
+    RolloutService conversations;
 
     @MockitoBean
     CustomerPreferences preferences;
