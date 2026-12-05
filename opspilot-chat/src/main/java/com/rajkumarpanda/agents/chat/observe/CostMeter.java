@@ -2,6 +2,8 @@ package com.rajkumarpanda.agents.chat.observe;
 
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.observation.ChatModelObservationContext;
+import org.springframework.ai.chat.prompt.ChatOptions;
+import org.springframework.util.StringUtils;
 
 import io.micrometer.common.KeyValue;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -36,13 +38,28 @@ public class CostMeter
             tags = tags.and(kv.getKey(), kv.getValue());
         }
         Tags callTags = tags;
-        prices.cost(response.getMetadata().getModel(),
+        prices.cost(model(context, response),
                         response.getMetadata().getUsage())
                 .ifPresentOrElse(
                         usd -> meters.counter("opspilot.ai.cost.usd",
                                 callTags).increment(usd.doubleValue()),
                         () -> meters.counter("opspilot.ai.unpriced.calls",
                                 callTags).increment());
+    }
+
+    /**
+     * Chapter 22: Bedrock's answers do not name the model. Then the price
+     * is the one of the model the request asked for.
+     */
+    private static String model(ChatModelObservationContext context,
+            ChatResponse response) {
+        String answered = response.getMetadata().getModel();
+        if (StringUtils.hasText(answered)) {
+            return answered;
+        }
+        ChatOptions asked = context.getRequest().getOptions();
+        return asked != null && asked.getModel() != null
+                ? asked.getModel() : "";
     }
 
     @Override

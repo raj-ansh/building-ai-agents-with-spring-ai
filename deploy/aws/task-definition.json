@@ -1,0 +1,44 @@
+{
+  "family": "opspilot-chat",
+  "requiresCompatibilities": ["FARGATE"],
+  "networkMode": "awsvpc",
+  "runtimePlatform": {
+    "cpuArchitecture": "ARM64",
+    "operatingSystemFamily": "LINUX"
+  },
+  "cpu": "1024",
+  "memory": "2048",
+  "executionRoleArn": "arn:aws:iam::ACCOUNT_ID:role/opspilot-execution",
+  "taskRoleArn": "arn:aws:iam::ACCOUNT_ID:role/opspilot-task",
+  "containerDefinitions": [
+    {
+      "name": "opspilot-chat",
+      "image": "ACCOUNT_ID.dkr.ecr.REGION.amazonaws.com/opspilot-chat:1.0",
+      "essential": true,
+      "portMappings": [{ "containerPort": 8080, "protocol": "tcp" }],
+      "stopTimeout": 120,
+      "environment": [
+        { "name": "SPRING_PROFILES_ACTIVE", "value": "aws" },
+        { "name": "DB_HOST", "value": "DB_ENDPOINT" }
+      ],
+      "secrets": [
+        {
+          "name": "DB_PASSWORD",
+          "valueFrom": "arn:aws:secretsmanager:REGION:ACCOUNT_ID:secret:opspilot/db-AbCdEf:password::"
+        },
+        {
+          "name": "OPSPILOT_DEMO_PASSWORD",
+          "valueFrom": "arn:aws:secretsmanager:REGION:ACCOUNT_ID:secret:opspilot/demo-AbCdEf"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/opspilot-chat",
+          "awslogs-region": "REGION",
+          "awslogs-stream-prefix": "chat"
+        }
+      }
+    }
+  ]
+}

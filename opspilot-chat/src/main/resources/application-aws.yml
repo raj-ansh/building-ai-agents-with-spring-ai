@@ -1,0 +1,50 @@
+# Chapter 22: what changes on AWS. Start with SPRING_PROFILES_ACTIVE=aws.
+# Secrets (DB_PASSWORD, OPSPILOT_DEMO_PASSWORD) come from Secrets Manager
+# through the ECS task definition; nothing secret is in this file.
+spring:
+  lifecycle:
+    # The load balancer drains a task before ECS stops it. If an answer
+    # is still running then, give it up to 110 s (Fargate allows 120 s).
+    timeout-per-shutdown-phase: 110s
+  datasource:
+    url: jdbc:postgresql://${DB_HOST}:5432/opspilot?sslmode=require
+    username: ${DB_USER:opspilot_app}
+    password: ${DB_PASSWORD}
+  ai:
+    model:
+      # Claude on Amazon Bedrock, and Titan for embeddings. No Ollama.
+      chat: bedrock-converse
+      embedding: bedrock-titan
+    bedrock:
+      aws:
+        # No keys here: on ECS the task role signs the requests.
+        region: ${AWS_REGION:us-east-1}
+      converse:
+        chat:
+          # global. = any region with capacity, at no extra price.
+          model: ${BEDROCK_MODEL:global.anthropic.claude-sonnet-5-5}
+          max-tokens: 4096
+          # Prompt caching: see AwsConfig.
+      titan:
+        embedding:
+          # The defaults are Titan's image model and image input.
+          model: amazon.titan-embed-text-v2:0
+          input-type: text
+
+opspilot:
+  prices:
+    # Anthropic's list prices, 2026-12-02. Bedrock sets its own: copy
+    # them from its price list for your region before you rely on them.
+    models:
+      # Without the brackets, a key with dots never matches.
+      "[global.anthropic.claude-sonnet-5-5]":
+        input: 2.00
+        cache-write: 2.50
+        cache-read: 0.10
+        output: 10.00
+      "[global.anthropic.claude-haiku-5-5]":
+        input: 0.10
+        cache-write: 0.125
+        cache-read: 0.01
+        output: 0.50
+        max-prompt: 100000

@@ -1,0 +1,9 @@
+{
+  "TargetValue": 60,
+  "PredefinedMetricSpecification": {
+    "PredefinedMetricType": "ALBRequestCountPerTarget",
+    "ResourceLabel": "app/opspilot/ALB_ID/targetgroup/opspilot-chat/TG_ID"
+  },
+  "ScaleOutCooldown": 60,
+  "ScaleInCooldown": 300
+}
