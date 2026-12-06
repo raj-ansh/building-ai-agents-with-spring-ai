@@ -46,6 +46,11 @@ public class ConversationService {
     public static final Set<String> ACTING_TOOLS = Set.of("requestRefund",
             "rememberPreference", "escalateToHuman");
 
+    /** Chapter 24: the tools that only look something up. */
+    public static final Set<String> READ_ONLY_TOOLS = Set.of("findOrder",
+            "listMyOrders", "getShippingStatus", "getSupportHours",
+            "searchPolicies");
+
     private final ChatClient chatClient;
     private final String systemPrompt;
     private final CustomerPreferences preferences;

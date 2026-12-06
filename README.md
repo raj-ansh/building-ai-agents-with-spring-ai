@@ -42,19 +42,22 @@ Exercise solutions live in `solutions/chNN/`.
 
 ## Modules
 
-| Module                | Chapters |
-| --------------------- | -------- |
-| `opspilot-raw-loop`   | 2 (plain Java, no Spring) |
-| `opspilot-core`       | 3        |
-| `opspilot-chat`       | 3–5      |
-| `opspilot-tools`      | 6–7      |
-| `opspilot-memory`     | 8        |
-| `opspilot-knowledge`  | 9–10     |
-| `opspilot-mcp-server` | 11       |
-| `opspilot-mcp-client` | 12       |
-| `opspilot-agents`     | 13–16    |
-| `opspilot-web`        | 5, 17 (static chat page, served by opspilot-chat) |
-| `opspilot-ops`        | 18–23    |
+| Module                 | Chapters |
+| ---------------------- | -------- |
+| `opspilot-raw-loop`    | 2 (plain Java, no Spring) |
+| `opspilot-core`        | 3 (Kartly's orders, customers, refunds) |
+| `opspilot-chat`        | 3–10, 13–14, 16–24 (the application) |
+| `opspilot-tools`       | 6–7      |
+| `opspilot-memory`      | 8        |
+| `opspilot-knowledge`   | 9–10     |
+| `opspilot-mcp-server`  | 11       |
+| `opspilot-auth-server` | 12 (development authorization server) |
+| `opspilot-mcp-client`  | 12       |
+| `opspilot-ops-agent`   | 15 (agent skills) |
+| `opspilot-stock-agent` | 16 (A2A server) |
+| `opspilot-web`         | 5, 17 (static chat page, served by opspilot-chat) |
+
+Also: `deploy/aws` (Chapter 22) and `CLAUDE.md` with `.claude/` (Chapter 24, Claude Code).
 
 ## License
 
