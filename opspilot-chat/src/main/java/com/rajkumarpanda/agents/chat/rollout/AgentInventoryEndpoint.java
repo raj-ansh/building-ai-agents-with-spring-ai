@@ -68,7 +68,7 @@ class AgentInventoryEndpoint {
         Map<String, String> limits = new TreeMap<>();
         LIMITS.forEach(key -> limits.put(key,
                 env.getProperty(key, "not set")));
-        return new Inventory(chatModel.getDefaultOptions().getModel(),
+        return new Inventory(chatModel.getOptions().getModel(),
                 prompts.version(), tools, limits, guards, rollout);
     }
 }
