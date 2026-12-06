@@ -47,13 +47,7 @@
         <a2a-sdk.version>1.4.0.Final</a2a-sdk.version>
     </properties>
 
-    <!--
-        Modules are added chapter by chapter (see README):
-        opspilot-core (ch3), opspilot-chat (ch3-5), opspilot-tools (ch6-7),
-        opspilot-memory (ch8), opspilot-knowledge (ch9-10),
-        opspilot-mcp-server (ch11), opspilot-mcp-client (ch12),
-        opspilot-agents (ch13-16), opspilot-web (ch5, ch17), opspilot-ops (ch18-23)
-    -->
+    <!-- Modules and the chapters that build them: see README.md. -->
     <modules>
         <module>opspilot-raw-loop</module>
         <module>opspilot-core</module>
