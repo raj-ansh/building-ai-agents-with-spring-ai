@@ -35,7 +35,7 @@ class HaikuRouterTest {
                     .region(Region.US_EAST_1)
                     .credentialsProvider(StaticCredentialsProvider.create(
                             AwsBasicCredentials.create("test", "test")))
-                    .httpClient(ApacheHttpClient.create())
+                    .httpClient(Apache5HttpClient.create())
                     .build();
         }
     }
