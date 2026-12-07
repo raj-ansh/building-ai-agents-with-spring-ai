@@ -17,9 +17,13 @@ search policy documents.
 
 | Component   | Version |
 | ----------- | ------- |
-| Spring Boot | 4.1.3   |
-| Spring AI   | 2.0.3   |
+| Spring Boot | 4.2.0   |
+| Spring AI   | 2.1.0   |
 | Java        | 21      |
+
+The book was written and tested on Spring AI 2.0.3 with Spring Boot 4.1.3, and every
+chapter tag (`ch01-end` to `ch24-end`) stays on those versions. The `main` branch has moved
+to Spring AI 2.1.0; Appendix A of the book, "Moving OpsPilot to 2.1", lists what changed.
 
 ## Quick start
 

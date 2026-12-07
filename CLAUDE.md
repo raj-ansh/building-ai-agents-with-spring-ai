@@ -1,8 +1,9 @@
 # OpsPilot: instructions for coding agents
 
 OpsPilot is the companion code of *Building AI Agents with Spring AI*: a
-customer-support agent for Kartly, an online shop. Java 21, Spring Boot 4.1,
-Spring AI 2.0.x, Maven multi-module, PostgreSQL 17 with pgvector.
+customer-support agent for Kartly, an online shop. Java 21, Spring Boot 4.2,
+Spring AI 2.1 on `main` (the chapter tags use 2.0.3), Maven multi-module,
+PostgreSQL 17 with pgvector.
 
 ## Build and test
 
@@ -28,8 +29,9 @@ Spring AI 2.0.x, Maven multi-module, PostgreSQL 17 with pgvector.
 
 ## Rules
 
-- Spring AI 2.0 APIs only. Not sure a class or property exists in 2.0?
-  Check the jar; do not guess.
+- Spring AI 2.1 APIs on `main`. Not sure a class or property exists? Check
+  the jar; do not guess. New code: no deprecated APIs (chat memory is
+  deprecated in 2.1; new memory code uses session memory).
 - Constructor injection, records for data, package
   `com.rajkumarpanda.agents`. No line over 80 characters.
 - Secrets come from environment variables. Never put a key in a file.

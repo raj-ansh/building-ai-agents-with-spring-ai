@@ -87,8 +87,9 @@ class AskControllerTest {
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
 
-        // The leading space of " world" survives inside the JSON.
-        assertThat(body).contains(
+        // The leading space of " world" survives inside the JSON. A client
+        // drops one space after "data:", as the SSE standard says.
+        assertThat(body.replaceAll("(?m)^data: ", "data:")).contains(
                 "data:{\"text\":\"Hello\"}",
                 "data:{\"text\":\" world\"}",
                 "event:done");

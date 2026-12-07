@@ -90,7 +90,7 @@ class FallbackTest {
         // Two model calls; each tried Claude three times (two retries).
         assertThat(claude.requests).hasSize(6);
         assertThat(meters.counter("opspilot.ai.fallbacks",
-                "error", "InternalServerException").count()).isEqualTo(2);
+                "error", "OverloadedException").count()).isEqualTo(2);
     }
 
     @Test

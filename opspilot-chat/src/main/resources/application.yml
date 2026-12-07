@@ -46,6 +46,9 @@ spring:
       # Embeddings stay on Ollama even when chat runs on Claude:
       # Anthropic does not offer an embedding model.
       embedding: ollama
+      # Spring AI 2.1 creates an Ollama decision model unless told not to,
+      # and it calls Ollama at startup. OpsPilot uses none.
+      decision: none
     ollama:
       base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
       chat:

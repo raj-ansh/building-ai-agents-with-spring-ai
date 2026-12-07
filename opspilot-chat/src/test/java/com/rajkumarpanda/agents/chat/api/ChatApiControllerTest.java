@@ -1,5 +1,6 @@
 package com.rajkumarpanda.agents.chat.api;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -75,9 +76,11 @@ class ChatApiControllerTest {
                 .andExpect(request().asyncStarted())
                 .andReturn();
 
-        mvc.perform(asyncDispatch(started))
+        String body = mvc.perform(asyncDispatch(started))
                 .andExpect(status().isOk())
-                .andExpect(content().string("""
+                .andReturn().getResponse().getContentAsString();
+        // A client drops one space after "data:", as the SSE standard says.
+        assertThat(body.replaceAll("(?m)^data: ", "data:")).isEqualTo("""
                         event:tool
                         data:{"type":"tool","text":"findOrder"}
 
@@ -87,7 +90,7 @@ class ChatApiControllerTest {
                         event:done
                         data:{"type":"done","text":"stop"}
 
-                        """));
+                        """);
     }
 
     @Test
