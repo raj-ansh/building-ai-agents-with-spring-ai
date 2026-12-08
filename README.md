@@ -25,6 +25,13 @@ The book was written and tested on Spring AI 2.0.3 with Spring Boot 4.1.3, and e
 chapter tag (`ch01-end` to `ch24-end`) stays on those versions. The `main` branch has moved
 to Spring AI 2.1.0; Appendix A of the book, "Moving OpsPilot to 2.1", lists what changed.
 
+## Get the code
+
+```bash
+git clone https://github.com/raj-ansh/building-ai-agents-with-spring-ai.git
+cd building-ai-agents-with-spring-ai
+```
+
 ## Quick start
 
 ```bash
@@ -32,6 +39,14 @@ cp .env.example .env
 docker compose up -d
 mvn verify
 ```
+
+`.env` holds your local settings; it is in `.gitignore`, so never commit it. Every example
+runs on Ollama, for free; to use Claude, set `OPSPILOT_PROVIDER=anthropic` and
+`ANTHROPIC_API_KEY` in `.env`.
+
+On a laptop without a GPU, `mvn verify` takes about an hour, because the `*IT` tests ask a
+real local model. If a test fails with `Request cancelled`, give the model more time:
+`OPSPILOT_MODEL_TIMEOUT=300s mvn verify`. To skip the slow tests: `mvn verify -DskipITs`.
 
 ## One tag per chapter
 
